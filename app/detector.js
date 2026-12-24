@@ -2,8 +2,10 @@
 import * as ort from './lib/ort.webgpu.min.mjs';
 ort.env.wasm.wasmPaths = new URL('./lib/', import.meta.url).href;
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
-let sesion = null, cual = '', motor = '', clases = 0;
-const LADO = 640, MINIMO = 0.12;
+// Se guardan las dos sesiones: la rápida para el directo y la precisa para las fotos.
+const sesiones = new Map();
+let sesion = null, motor = '', clases = 0;
+const MINIMO = 0.12;
 
 async function bajar(url) {
   const r = await fetch(url);
@@ -23,8 +25,9 @@ async function bajar(url) {
 
 async function preparar(modelo, compatible) {
   const clave = modelo + compatible;
-  if (sesion && cual === clave) return;
-  if (sesion) { await sesion.release(); sesion = null; }
+  if (sesiones.has(clave)) { ({ sesion, motor } = sesiones.get(clave)); return; }
+  for (const [k, s] of sesiones) if (k.endsWith(!compatible)) { await s.sesion.release(); sesiones.delete(k); }
+  sesion = null;
   const datos = await bajar(`./modelo/inventario-${modelo}.onnx`);
   postMessage({ tipo: 'preparando' });
   if (!compatible && navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null)) {
@@ -37,7 +40,7 @@ async function preparar(modelo, compatible) {
     sesion = await ort.InferenceSession.create(datos, { executionProviders: ['wasm'] });
     motor = 'procesador';
   }
-  cual = clave;
+  sesiones.set(clave, { sesion, motor });
 }
 
 const iou = (a, b) => {
@@ -52,8 +55,8 @@ export function sinRepetir(cajas, limite) {
   return s;
 }
 
-async function mirar(img, z) {
-  const k = LADO / Math.max(z.w, z.h), w = Math.max(1, Math.round(z.w * k)), h = Math.max(1, Math.round(z.h * k));
+async function mirar(img, z, lado) {
+  const k = lado / Math.max(z.w, z.h), w = Math.max(1, Math.round(z.w * k)), h = Math.max(1, Math.round(z.h * k));
   const W = Math.ceil(w / 32) * 32, H = Math.ceil(h / 32) * 32;
   const g = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true });
   g.fillStyle = 'rgb(114,114,114)'; g.fillRect(0, 0, W, H);
@@ -79,11 +82,11 @@ async function mirar(img, z) {
 
 let cola = Promise.resolve();
 onmessage = ({ data }) => { cola = cola.then(() => atender(data)); };
-async function atender({ id, blob, modelo, compatible, fondo, numClases }) {
+async function atender({ id, blob, modelo, compatible, fondo, numClases, lado = 640 }) {
   try {
     clases = numClases;
     await preparar(modelo, compatible);
-    const img = await createImageBitmap(blob), { width: w, height: h } = img, zonas = [{ x: 0, y: 0, w, h }];
+    const img = blob instanceof ImageBitmap ? blob : await createImageBitmap(blob), { width: w, height: h } = img, zonas = [{ x: 0, y: 0, w, h }];
     if (fondo) {
       const tw = w * 0.6, th = h * 0.6;
       for (const x of [0, w - tw]) for (const y of [0, h - th]) zonas.push({ x, y, w: tw, h: th });
@@ -91,7 +94,7 @@ async function atender({ id, blob, modelo, compatible, fondo, numClases }) {
     const t0 = performance.now(); let todas = [];
     for (let i = 0; i < zonas.length; i++) {
       postMessage({ tipo: 'mirando', i: i + 1, de: zonas.length });
-      todas.push(...await mirar(img, zonas[i]));
+      todas.push(...await mirar(img, zonas[i], lado));
     }
     if (fondo) todas = sinRepetir(todas, 0.5);
     img.close();

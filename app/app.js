@@ -30,7 +30,7 @@ const LISTA = `<datalist id="nombres">${CLASES.map(c => `<option value="${esc(c.
 
 // ---------- detector ----------
 let obrero, espera = new Map(), progreso = () => {};
-function detectar(blob, fondo, alAvanzar) {
+function detectar(blob, fondo, alAvanzar, directo) {
   if (!obrero) {
     obrero = new Worker('detector.js', { type: 'module' });
     obrero.onmessage = ({ data: d }) => {
@@ -40,7 +40,7 @@ function detectar(blob, fondo, alAvanzar) {
   }
   progreso = alAvanzar;
   const id = nuevoId();
-  return new Promise((si, no) => { espera.set(id, { si, no }); obrero.postMessage({ id, blob, fondo, modelo: L.modelo || 'm', compatible: L.compatible === '1', numClases: CLASES.length }); });
+  return new Promise((si, no) => { espera.set(id, { si, no }); obrero.postMessage({ id, blob, fondo, modelo: directo ? 's' : L.modelo || 'm', lado: directo || 640, compatible: L.compatible === '1', numClases: CLASES.length }, blob instanceof ImageBitmap ? [blob] : []); });
 }
 async function reducir(archivo, lado = 1920) {
   let b; try { b = await createImageBitmap(archivo, { imageOrientation: 'from-image' }); } catch { throw new Error('No se puede leer esa imagen. Prueba con JPG o PNG.'); }
@@ -58,14 +58,14 @@ function avance(d) {
 const finEspera = () => { dlg.oncancel = null; if ($('#fase')) dlg.close(); };
 
 // ---------- navegación ----------
-const SECCIONES = [['sitios', '▦', 'Sitios'], ['fichas', '▤', 'Fichas'], ['buscar', '⌕', 'Buscar'], ['ajustes', '⚙', 'Ajustes'], ['ayuda', '?', 'Ayuda']];
+const SECCIONES = [['camara', '◉', 'Contar'], ['sitios', '▦', 'Sitios'], ['fichas', '▤', 'Fichas'], ['buscar', '⌕', 'Buscar'], ['ajustes', '⚙', 'Ajustes'], ['ayuda', '?', 'Ayuda']];
 $('#menu').innerHTML = SECCIONES.map(([r, i, t]) => `<button data-ir="${r}" title="${t}"><span aria-hidden="true">${i}</span><span>${t}</span></button>`).join('');
 for (const b of $$('[data-ir]')) b.onclick = () => ir(b.dataset.ir);
 const ir = r => { if (location.hash === '#' + r) pintar(); else location.hash = r; };
-let urls = [], turno = 0;
+let urls = [], turno = 0, alSalir = null;
 const url = b => { if (!b) return ''; const u = URL.createObjectURL(b); urls.push(u); return u; };
 async function pintar() {
-  const mio = ++turno, [r, id, x] = (location.hash.slice(1) || 'sitios').split('/');
+  const mio = ++turno, [r, id, x] = (location.hash.slice(1) || 'camara').split('/'); alSalir?.(); alSalir = null;
   for (const u of urls) URL.revokeObjectURL(u); urls = [];
   const activo = ['sitio', 'recuento', 'comparar'].includes(r) ? 'sitios' : r;
   for (const b of $$('#menu button')) { const s = b.dataset.ir === activo; b.classList.toggle('on', s); s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }
@@ -131,8 +131,92 @@ function leerCodigo(fin) {
   })();
 }
 
+/** Dibuja los recuadros [[caja, elegida]] sobre un lienzo del tamaño dado. */
+function marcos(c, ancho, alto, cajas) {
+  const e = devicePixelRatio || 1, em = parseFloat(getComputedStyle(document.documentElement).fontSize) * e; c.width = ancho * e; c.height = alto * e;
+  const g = c.getContext('2d'); g.font = `700 ${em * .85}px system-ui,sans-serif`; g.textBaseline = 'middle';
+  for (const [b, el] of cajas) {
+    const x = b.x1 * c.width, y = b.y1 * c.height, w = (b.x2 - b.x1) * c.width, h = (b.y2 - b.y1) * c.height, col = color(b.n);
+    g.lineWidth = (el ? 5 : 2.5) * e; g.strokeStyle = '#000'; g.strokeRect(x - e, y - e, w + 2 * e, h + 2 * e); g.strokeStyle = el ? '#fff' : col; g.strokeRect(x, y, w, h);
+    const tw = g.measureText(b.n).width + em * .5; if (el || w > tw * .7) { const ty = Math.max(0, y); g.fillStyle = col; g.fillRect(x, ty, tw, em * 1.2); g.fillStyle = '#000'; g.fillText(b.n, x + em * .25, ty + em * .62); }
+  }
+}
+const frase = t => Object.entries(t).map(([n, k]) => `<span class="ficha"><span class="punto" style="background:${color(n)}"></span><b>${k}</b> ${esc(plural(n, k))}</span>`).join('');
+/** Reconoce una foto y la guarda en un recuento. */
+async function contarFoto(archivo, recuento, titulo) {
+  esperaFoto(titulo); const blob = await reducir(archivo), d = await detectar(blob, false, avance);
+  const f = { id: nuevoId(), recuento, fecha: new Date().toISOString(), umbral: 0.3, motor: d.motor, ms: d.ms, blob, cajas: d.cajas.map(({ c, ...b }) => ({ ...b, n: CLASES[c].uno })) };
+  await guardar('fotos', f); return f;
+}
+const RAPIDOS = 'Recuentos rápidos';
+async function fotoRapida(archivos) {
+  if (!archivos.length) return; let r;
+  try {
+    let s = (await todos('sitios')).find(x => x.nombre === RAPIDOS); if (!s) { s = { id: nuevoId(), nombre: RAPIDOS, creado: new Date().toISOString(), nota: 'Lo que cuentas sin elegir sitio. Puedes moverlo desde cada recuento.' }; await guardar('sitios', s); }
+    r = { id: nuevoId(), sitio: s.id, fecha: new Date().toISOString(), ajustes: {} }; await guardar('recuentos', r);
+    for (let i = 0; i < archivos.length; i++) await contarFoto(archivos[i], r.id, archivos.length > 1 ? `Foto ${i + 1} de ${archivos.length}` : 'Contando objetos');
+    navigator.storage?.persist?.();
+  } catch (x) { if (r && !(await fotosDe(r.id)).length) await quitarRecuento(r.id); fallo(x); r = r && await uno('recuentos', r.id); } finally { finEspera(); }
+  if (r) ir('recuento/' + r.id);
+}
+const solapa = (a, b) => { const w = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1), h = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1); return w <= 0 || h <= 0 ? 0 : w * h / ((a.x2 - a.x1) * (a.y2 - a.y1) + (b.x2 - b.x1) * (b.y2 - b.y1) - w * h); };
+/** Sigue los objetos entre imágenes para que el número no baile: cuenta lo visto dos veces y aguanta dos fallos. */
+export function seguir(pistas, vistas) {
+  const libres = [...vistas].sort((a, b) => b.p - a.p);
+  for (const t of [...pistas].sort((a, b) => b.veces - a.veces)) {
+    let m = -1, v = .25; libres.forEach((d, i) => { const s = d.n === t.n ? solapa(d, t) : 0; if (s > v) { v = s; m = i; } });
+    if (m >= 0) { Object.assign(t, libres.splice(m, 1)[0]); t.veces++; t.faltas = 0; } else t.faltas++;
+  }
+  return [...pistas.filter(t => t.faltas <= (t.veces > 1 ? 2 : 0)), ...libres.map(d => ({ ...d, veces: 1, faltas: 0 }))];
+}
+
 // ---------- vistas ----------
 const VISTAS = {
+  async camara(_, __, vale) {
+    vista.innerHTML = `<div class="lienzo directo oculto" id="caja"><video id="vivo" playsinline muted></video><canvas id="cv"></canvas></div>
+    <div id="ahora" class="panel vacio"><h2>¿Qué quieres contar?</h2><p>Enciende la cámara y apunta, o haz una foto.</p></div>
+    <div class="fila mandos"><button class="pri" id="enc">Encender la cámara</button><label class="boton" id="lf">Hacer foto<input type="file" accept="image/*" capture="environment" id="cam" class="oculto"></label><label class="boton" id="lg">Elegir foto<input type="file" accept="image/*" multiple id="gal" class="oculto"></label></div><p class="suave" id="pie">Las imágenes no salen de este dispositivo.</p>`;
+    let flujo = null, viva = 0, solo = '', pistas = [], lado = 480;
+    const v = $('#vivo'), ahora = $('#ahora'), enc = $('#enc');
+    const apagar = () => { viva++; flujo?.getTracks().forEach(t => t.stop()); flujo = null; pistas = []; v.srcObject = null; };
+    const reposo = () => { apagar(); $('#caja').classList.add('oculto'); $('#lf').classList.remove('oculto'); $('#lg').classList.remove('oculto'); $('#foto')?.remove(); enc.textContent = 'Encender la cámara'; enc.classList.add('pri'); $('.mandos').before(ahora); ahora.className = 'panel vacio'; ahora.innerHTML = '<h2>¿Qué quieres contar?</h2><p>Enciende la cámara y apunta, o haz una foto.</p>'; $('#pie').textContent = 'Las imágenes no salen de este dispositivo.'; };
+    const mostrar = () => {
+      const fijas = pistas.filter(t => t.veces > 1), t = totales({}, [{ umbral: 0, cajas: fijas }]); if (solo && !t[solo]) t[solo] = 0;
+      marcos($('#cv'), v.clientWidth, v.clientHeight, fijas.filter(b => !solo || b.n === solo).map(b => [b, false]));
+      const e = Object.entries(t);
+      ahora.innerHTML = e.length ? (solo ? `<p class="grande"><b>${t[solo]}</b> ${esc(plural(solo, t[solo]))}</p>` : '') + `<div class="fila">${e.map(([n, k]) => `<button data-n="${esc(n)}" class="${solo === n ? 'on' : ''}"><span class="punto" style="background:${color(n)}"></span><b>${k}</b> ${esc(plural(n, k))}</button>`).join('')}</div><p class="suave">${solo ? 'Toca otra vez para ver todo.' : 'Toca uno para contar solo ese.'}</p>` : '<p>Buscando objetos…</p>';
+    };
+    ahora.onpointerdown = e => { const b = e.target.closest('[data-n]'); if (b) { solo = solo === b.dataset.n ? '' : b.dataset.n; mostrar(); } };
+    ahora.onkeydown = e => { const b = (e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-n]'); if (b) { e.preventDefault(); solo = solo === b.dataset.n ? '' : b.dataset.n; mostrar(); } };
+    const encender = async () => {
+      const mia = ++viva, sigue = () => mia === viva && vale(); enc.disabled = true;
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) throw 0;
+        const f = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } }); if (!sigue()) return f.getTracks().forEach(t => t.stop());
+        flujo = f; v.srcObject = f; await v.play();
+      } catch (e) { enc.disabled = false; if (!sigue()) return; reposo(); L.camara = '0'; ahora.innerHTML = `<h2>No puedo encender la cámara</h2><p>${e?.name === 'NotAllowedError' ? 'Falta el permiso. Dalo en los ajustes del móvil o del navegador.' : e?.name === 'NotReadableError' ? 'La está usando otra aplicación.' : 'Este dispositivo no la ofrece en directo.'} Mientras, puedes usar <b>Hacer foto</b>.</p>`; return; }
+      enc.disabled = false; L.camara = '1'; $('#caja').classList.remove('oculto'); $('#lf').classList.add('oculto'); $('#lg').classList.add('oculto'); enc.textContent = 'Apagar'; enc.classList.remove('pri'); $('.mandos').after(ahora); ahora.className = 'panel';
+      enc.insertAdjacentHTML('beforebegin', '<button class="pri" id="foto">Hacer foto y guardar</button>');
+      $('#foto').onclick = async () => { if (!v.videoWidth) return; const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); reposo(); c.toBlob(b => b ? fotoRapida([b]) : aviso('No se pudo hacer la foto'), 'image/jpeg', .92); };
+      ahora.innerHTML = '<p id="fd">Preparando el reconocedor…</p>'; let lentas = 0;
+      while (sigue()) {
+        if (!v.videoWidth) { await new Promise(r => setTimeout(r, 60)); continue; }
+        try {
+          const t0 = performance.now(), d = await detectar(await createImageBitmap(v), false, a => { const p = $('#fd'); if (p && a.tipo === 'descarga') p.textContent = `Cargando el reconocedor: ${(a.n / 1e6).toFixed(0)} MB${a.total ? ' de ' + (a.total / 1e6).toFixed(0) : ''}`; }, lado); if (!sigue()) return;
+          pistas = seguir(pistas, d.cajas.filter(b => b.p >= .3).map(({ c, ...b }) => ({ ...b, n: CLASES[c].uno }))); mostrar();
+          $('#pie').textContent = `${(1000 / (performance.now() - t0)).toLocaleString('es-ES', { maximumFractionDigits: 1 })} imágenes por segundo. La foto guardada se mira con más detalle.`;
+          // Se ajusta solo a la velocidad del móvil.
+          if (d.ms > 700 && ++lentas > 2 && lado > 320) { lado -= 80; lentas = 0; } else if (d.ms < 120 && lado < 640) lado += 32;
+          await new Promise(r => requestAnimationFrame(r));
+        } catch (e) { if (!sigue()) return; fallo(e); reposo(); return; }
+      }
+    };
+    enc.onclick = () => { if (flujo) { L.camara = '0'; reposo(); } else encender(); };
+    $('#cam').onchange = $('#gal').onchange = e => { const a = [...e.target.files]; e.target.value = ''; fotoRapida(a); };
+    const oculta = () => { if (document.hidden && flujo) { apagar(); viva = -1e9; } else if (!document.hidden && viva < 0) { viva = 0; $('#foto')?.remove(); encender(); } };
+    document.addEventListener('visibilitychange', oculta); alSalir = () => { document.removeEventListener('visibilitychange', oculta); apagar(); };
+    if (L.camara === '1') encender();
+  },
   async sitios(_, __, vale) {
     const [ss, rr, ff] = await Promise.all([todos('sitios'), todos('recuentos'), todos('fotos')]);
     if (!vale()) return;
@@ -175,28 +259,23 @@ const VISTAS = {
     const src = new Map(), U = f => src.get(f.id) || (src.set(f.id, url(f.blob)), src.get(f.id));
     const total = () => totales(r, fotos), salvar = () => guardar('fotos', fotos[act]).catch(fallo);
     vista.innerHTML = `<div class="cab"><button id="volver">‹ ${esc(s?.nombre || 'Volver')}</button><h2>Recuento</h2><button id="del" class="mal">Eliminar recuento</button></div><p class="suave">${fecha(r.fecha)} · Se guarda solo</p>
-    <div class="fila" style="margin-bottom:.7rem"><label class="boton pri">Hacer foto<input type="file" accept="image/*" capture="environment" id="cam" class="oculto"></label><label class="boton">Elegir fotos<input type="file" accept="image/*" multiple id="gal" class="oculto"></label></div><div class="recuento"><div id="izq"></div><div id="der"></div></div>${LISTA}`;
+    <div class="fila" style="margin-bottom:.7rem"><label class="boton pri">Hacer foto<input type="file" accept="image/*" capture="environment" id="cam" class="oculto"></label><label class="boton">Elegir fotos<input type="file" accept="image/*" multiple id="gal" class="oculto"></label><button id="mover">Guardar en un sitio</button></div><div id="total" class="fila"></div><div class="recuento"><div id="izq"></div><div id="der"></div></div>${LISTA}`;
     $('#volver').onclick = () => ir('sitio/' + r.sitio);
     $('#del').onclick = async () => { if (await preguntar('¿Eliminar este recuento y sus fotos? No se puede deshacer.', 'Eliminar')) { await quitarRecuento(id); ir('sitio/' + r.sitio); } };
     const entran = async e => {
       const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return;
       try { for (let i = 0; i < fs.length; i++) {
-        esperaFoto(fs.length > 1 ? `Foto ${i + 1} de ${fs.length}` : 'Contando objetos'); const blob = await reducir(fs[i]), d = await detectar(blob, false, avance);
-        const f = { id: nuevoId(), recuento: id, fecha: new Date().toISOString(), umbral: 0.3, motor: d.motor, ms: d.ms, blob, cajas: d.cajas.map(({ c, ...b }) => ({ ...b, n: CLASES[c].uno })) };
-        await guardar('fotos', f); fotos.push(f); act = fotos.length - 1; sel = -1; if (vale()) { izq(); der(); }
+        const f = await contarFoto(fs[i], id, fs.length > 1 ? `Foto ${i + 1} de ${fs.length}` : 'Contando objetos'); fotos.push(f); act = fotos.length - 1; sel = -1; if (vale()) { izq(); der(); }
       } } catch (x) { fallo(x); } finally { finEspera(); }
     };
     $('#cam').onchange = $('#gal').onchange = entran;
+    $('#mover').onclick = () => formulario('Guardar en un sitio', `<label class="campo"><span>Sitio</span><input name="s" list="sitios" maxlength="80" required autocomplete="off" placeholder="Elige uno o escribe uno nuevo"></label><datalist id="sitios">${ss.map(x => `<option value="${esc(x.nombre)}">`).join('')}</datalist>`, async d => {
+      const n = d.s.trim(); if (!n) return false; let x = (await todos('sitios')).find(y => sinTildes(y.nombre) === sinTildes(n)); if (!x) { x = { id: nuevoId(), nombre: n, nota: '', creado: new Date().toISOString() }; await guardar('sitios', x); }
+      r.sitio = x.id; await guardar('recuentos', r); aviso(`Guardado en «${x.nombre}»`); setTimeout(pintar, 0);
+    });
     const dibujar = () => {
-      const c = $('#cv'), im = $('#im'), f = fotos[act]; if (!c || !im.naturalWidth) return;
-      const e = devicePixelRatio || 1; c.width = im.clientWidth * e; c.height = im.clientHeight * e; const g = c.getContext('2d'), em = parseFloat(getComputedStyle(document.documentElement).fontSize) * e;
-      g.font = `700 ${em * .85}px system-ui,sans-serif`; g.textBaseline = 'middle';
-      f.cajas.forEach((b, i) => {
-        if (!cuenta(b, f) || (solo && b.n !== solo && i !== sel)) return;
-        const x = b.x1 * c.width, y = b.y1 * c.height, w = (b.x2 - b.x1) * c.width, h = (b.y2 - b.y1) * c.height, col = color(b.n);
-        g.lineWidth = (i === sel ? 5 : 2.5) * e; g.strokeStyle = '#000'; g.strokeRect(x - e, y - e, w + 2 * e, h + 2 * e); g.strokeStyle = i === sel ? '#fff' : col; g.strokeRect(x, y, w, h);
-        const t = b.n, tw = g.measureText(t).width + em * .5; if (i === sel || w > tw * .7) { const ty = Math.max(0, y); g.fillStyle = col; g.fillRect(x, ty, tw, em * 1.2); g.fillStyle = '#000'; g.fillText(t, x + em * .25, ty + em * .62); }
-      });
+      const c = $('#cv'), im = $('#im'), f = fotos[act]; if (!c || !im?.naturalWidth) return;
+      marcos(c, im.clientWidth, im.clientHeight, f.cajas.map((b, i) => [b, i === sel]).filter(([b, el]) => cuenta(b, f) && (!solo || b.n === solo || el)));
     };
     const izq = () => {
       const f = fotos[act], z = $('#izq'); if (!f) { z.innerHTML = '<div class="panel vacio"><h3>Haz la primera foto</h3><p>Mejor de frente, con luz y sin objetos tapados. Si haces varias, procura que no se vea lo mismo dos veces: se contaría doble.</p></div>'; return; }
@@ -230,7 +309,7 @@ const VISTAS = {
       $('#fx').onclick = async () => { const im = await createImageBitmap(f.blob), m = .02, x = Math.max(0, b.x1 - m) * im.width, y = Math.max(0, b.y1 - m) * im.height, w = Math.min(1, b.x2 + m) * im.width - x, h = Math.min(1, b.y2 + m) * im.height - y, c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h); im.close(); c.toBlob(blob => editarFicha({ nombre: b.n, sitio: r.sitio, blob }, ss), 'image/jpeg', .9); };
     };
     const der = () => {
-      const t = total(), e = Object.entries(t), aj = Object.values(r.ajustes).some(Boolean); if (solo && !t[solo]) solo = '';
+      const t = total(); $('#total').innerHTML = frase(t); const e = Object.entries(t), aj = Object.values(r.ajustes).some(Boolean); if (solo && !t[solo]) solo = '';
       $('#der').innerHTML = `<div class="panel"><div class="cab" style="margin:0"><h3 style="flex:1">Total: ${suma(t)}</h3>${solo ? '<button id="ver">Ver todos</button>' : ''}</div>${e.map(([n, k]) => `<div class="linea"><span class="punto" style="background:${color(n)}"></span><button data-n="${esc(n)}" class="${solo === n ? 'on' : ''}" title="Ver solo estos en la foto">${esc(plural(n, k))}</button><span class="contador"><button class="ico" data-m="${esc(n)}" aria-label="Quitar uno: ${esc(n)}">−</button><b>${k}</b><button class="ico" data-p="${esc(n)}" aria-label="Sumar uno: ${esc(n)}">+</button></span></div>`).join('') || '<p class="suave">Aún no hay nada contado.</p>'}
       ${aj ? `<p class="suave">Incluye ajustes a mano: ${Object.entries(r.ajustes).filter(([, v]) => v).map(([n, v]) => `${esc(n)} ${v > 0 ? '+' : '−'}${Math.abs(v)}`).join(', ')}. <button id="sinaj">Quitar ajustes</button></p>` : ''}<form id="otro" class="fila" style="margin-top:.7rem"><input name="n" list="nombres" maxlength="80" placeholder="Otro objeto" aria-label="Otro objeto" style="flex:1 1 9rem;width:auto"><button>Añadir a la lista</button></form></div>`;
       const mueve = (n, v) => { r.ajustes[n] = (r.ajustes[n] || 0) + v; if (!r.ajustes[n]) delete r.ajustes[n]; guardar('recuentos', r).catch(fallo); der(); };
@@ -261,7 +340,7 @@ const VISTAS = {
     const uso = await navigator.storage?.estimate?.().catch(() => null), local = ['127.0.0.1', 'localhost'].includes(location.hostname); if (!vale()) return;
     vista.innerHTML = `<div class="cab"><h2>Ajustes</h2></div><div class="rejilla" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))"><div class="panel"><h3>Reconocimiento</h3><label class="campo"><span>Modelo</span><select id="mod"><option value="m">Preciso (43 MB)</option><option value="s">Rápido (20 MB), para móviles modestos</option></select></label><label class="fila"><input type="checkbox" id="comp" style="width:1.4rem;height:1.4rem"> Modo compatible (más lento, si algo falla)</label></div>
     <div class="panel"><h3>Tus datos</h3><p>Están solo en ${window.Android ? 'esta aplicación' : 'este navegador'}${uso?.usage ? `, y ocupan ${(uso.usage / 1e6).toFixed(0)} MB con el reconocedor` : ''}. Si ${window.Android ? 'desinstalas la aplicación o borras sus datos' : 'borras los datos del navegador'}, se pierden: guarda copias.</p><div class="fila"><button class="pri" id="copia">Guardar copia</button><label class="boton">Recuperar copia<input type="file" id="rec" accept=".json,application/json" class="oculto"></label><button id="xls">Exportar a Excel</button></div></div>
-    <div class="panel"><h3>Acerca de</h3><p>Inventario con Foto 1.0.0<br>Aplicación creada por Jose Ferreirós Ferro.</p><p>Software libre con licencia AGPL-3.0. Usa YOLOE de Ultralytics. <a href="https://github.com/Hocombe/inventario-foto" target="_blank" rel="noopener">Código fuente</a> · <a href="LICENCIAS.txt" target="_blank" rel="noopener">Ver licencias</a></p>${local ? '<button id="fin" class="mal">Cerrar la aplicación</button>' : ''}</div></div>`;
+    <div class="panel"><h3>Acerca de</h3><p>Inventario con Foto 1.1.0<br>Aplicación creada por Jose Ferreirós Ferro.</p><p>Software libre con licencia AGPL-3.0. Usa YOLOE de Ultralytics. <a href="https://github.com/Hocombe/inventario-foto" target="_blank" rel="noopener">Código fuente</a> · <a href="LICENCIAS.txt" target="_blank" rel="noopener">Ver licencias</a></p>${local ? '<button id="fin" class="mal">Cerrar la aplicación</button>' : ''}</div></div>`;
     $('#mod').value = L.modelo || 'm'; $('#mod').onchange = e => { L.modelo = e.target.value; aviso('Se usará en la próxima foto'); }; $('#comp').checked = L.compatible === '1'; $('#comp').onchange = e => { L.compatible = e.target.checked ? '1' : '0'; };
     $('#copia').onclick = async () => { try { await bajar(await copia(), `inventario-copia-${new Date().toISOString().slice(0, 10)}.json`); } catch (e) { fallo(e); } }; $('#xls').onclick = () => excel().catch(fallo);
     $('#rec').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f && await preguntar('¿Recuperar esta copia? Añade lo que falte y sustituye lo que coincida; no borra nada más.', 'Recuperar')) try { const [a, b, , d] = await restaurar(await f.text()); aviso(`Recuperados ${a} sitios, ${b} recuentos y ${d} fichas`); pintar(); } catch (x) { fallo(x); } };
