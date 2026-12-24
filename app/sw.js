@@ -1,5 +1,5 @@
 // Funciona sin internet y activa el modo rápido del procesador (aislamiento de origen).
-const V = 'inv-1.1.0', PESADO = 'inv-pesado-1';
+const V = 'inv-1.1.1', PESADO = 'inv-pesado-1';
 const BASE = ['./', 'index.html', 'estilo.css', 'tema.js', 'LICENCIAS.txt', 'app.js', 'datos.js', 'detector.js', 'ayuda.html', 'manifest.webmanifest', 'modelo/clases.json', 'ayuda-sitio.jpg', 'ayuda-recuento.jpg', 'icono-192.png', 'icono-512.png', 'lib/ort.webgpu.min.mjs', 'lib/ort-wasm-simd-threaded.asyncify.mjs', 'lib/exceljs.min.js', 'lib/zxing_reader.js', 'lib/zxing_reader.wasm'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('inv-') && n !== V && n !== PESADO).map(n => caches.delete(n)))).then(() => self.clients.claim())));

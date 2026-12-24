@@ -176,33 +176,40 @@ const VISTAS = {
     vista.innerHTML = `<div class="lienzo directo oculto" id="caja"><video id="vivo" playsinline muted></video><canvas id="cv"></canvas></div>
     <div id="ahora" class="panel vacio"><h2>¿Qué quieres contar?</h2><p>Enciende la cámara y apunta, o haz una foto.</p></div>
     <div class="fila mandos"><button class="pri" id="enc">Encender la cámara</button><label class="boton" id="lf">Hacer foto<input type="file" accept="image/*" capture="environment" id="cam" class="oculto"></label><label class="boton" id="lg">Elegir foto<input type="file" accept="image/*" multiple id="gal" class="oculto"></label></div><p class="suave" id="pie">Las imágenes no salen de este dispositivo.</p>`;
-    let flujo = null, viva = 0, solo = '', pistas = [], lado = 480;
+    const raiz = document.documentElement; let toque = null, claves = '', flujo = null, viva = 0, solo = '', pistas = [], lado = 480;
     const v = $('#vivo'), ahora = $('#ahora'), enc = $('#enc');
-    const apagar = () => { viva++; flujo?.getTracks().forEach(t => t.stop()); flujo = null; pistas = []; v.srcObject = null; };
+    const apagar = () => { viva++; flujo?.getTracks().forEach(t => t.stop()); flujo = null; pistas = []; v.srcObject = null; raiz.classList.remove('envivo'); };
+    // La caja toma la forma exacta de la imagen: así llena la pantalla y los marcos cuadran, también al girar el móvil.
+    v.onresize = () => { if (v.videoWidth) $('#caja').style.setProperty('--r', v.videoWidth / v.videoHeight); };
     const reposo = () => { apagar(); $('#caja').classList.add('oculto'); $('#lf').classList.remove('oculto'); $('#lg').classList.remove('oculto'); $('#foto')?.remove(); enc.textContent = 'Encender la cámara'; enc.classList.add('pri'); $('.mandos').before(ahora); ahora.className = 'panel vacio'; ahora.innerHTML = '<h2>¿Qué quieres contar?</h2><p>Enciende la cámara y apunta, o haz una foto.</p>'; $('#pie').textContent = 'Las imágenes no salen de este dispositivo.'; };
     const mostrar = () => {
       const fijas = pistas.filter(t => t.veces > 1), t = totales({}, [{ umbral: 0, cajas: fijas }]); if (solo && !t[solo]) t[solo] = 0;
       marcos($('#cv'), v.clientWidth, v.clientHeight, fijas.filter(b => !solo || b.n === solo).map(b => [b, false]));
-      const e = Object.entries(t);
-      ahora.innerHTML = e.length ? (solo ? `<p class="grande"><b>${t[solo]}</b> ${esc(plural(solo, t[solo]))}</p>` : '') + `<div class="fila">${e.map(([n, k]) => `<button data-n="${esc(n)}" class="${solo === n ? 'on' : ''}"><span class="punto" style="background:${color(n)}"></span><b>${k}</b> ${esc(plural(n, k))}</button>`).join('')}</div><p class="suave">${solo ? 'Toca otra vez para ver todo.' : 'Toca uno para contar solo ese.'}</p>` : '<p>Buscando objetos…</p>';
+      const e = Object.entries(t), k = JSON.stringify([solo, e.map(([n]) => n)]);
+      // Si los objetos son los mismos solo cambian los números: así se puede deslizar y tocar la lista sin que salte.
+      if (k === claves && $('[data-n]', ahora)) { for (const b of $$('[data-n]', ahora)) { const n = b.dataset.n; $('b', b).textContent = t[n]; $('.nom', b).textContent = plural(n, t[n]); } if (solo) { $('.grande b', ahora).textContent = t[solo]; $('.grande span', ahora).textContent = plural(solo, t[solo]); } return; }
+      claves = k;
+      ahora.innerHTML = e.length ? (solo ? `<p class="grande"><b>${t[solo]}</b> <span>${esc(plural(solo, t[solo]))}</span></p>` : '') + `<div class="fila">${e.map(([n, k]) => `<button data-n="${esc(n)}" class="${solo === n ? 'on' : ''}"><span class="punto" style="background:${color(n)}"></span><b>${k}</b> <span class="nom">${esc(plural(n, k))}</span></button>`).join('')}</div><p class="suave">${solo ? 'Toca otra vez para ver todo.' : 'Toca uno para contar solo ese.'}</p>` : '<p>Buscando objetos…</p>';
     };
-    ahora.onpointerdown = e => { const b = e.target.closest('[data-n]'); if (b) { solo = solo === b.dataset.n ? '' : b.dataset.n; mostrar(); } };
+    ahora.onpointerdown = e => { const b = e.target.closest('[data-n]'); toque = b && { n: b.dataset.n, x: e.clientX, y: e.clientY }; };
+    ahora.onpointercancel = () => { toque = null; };
+    ahora.onpointerup = e => { const q = toque; toque = null; if (q && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) { solo = solo === q.n ? '' : q.n; mostrar(); } };
     ahora.onkeydown = e => { const b = (e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-n]'); if (b) { e.preventDefault(); solo = solo === b.dataset.n ? '' : b.dataset.n; mostrar(); } };
     const encender = async () => {
       const mia = ++viva, sigue = () => mia === viva && vale(); enc.disabled = true;
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw 0;
         const f = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } }); if (!sigue()) return f.getTracks().forEach(t => t.stop());
-        flujo = f; v.srcObject = f; await v.play();
+        flujo = f; v.srcObject = f; await v.play(); if (!sigue()) return; v.onresize();
       } catch (e) { enc.disabled = false; if (!sigue()) return; reposo(); L.camara = '0'; ahora.innerHTML = `<h2>No puedo encender la cámara</h2><p>${e?.name === 'NotAllowedError' ? 'Falta el permiso. Dalo en los ajustes del móvil o del navegador.' : e?.name === 'NotReadableError' ? 'La está usando otra aplicación.' : 'Este dispositivo no la ofrece en directo.'} Mientras, puedes usar <b>Hacer foto</b>.</p>`; return; }
-      enc.disabled = false; L.camara = '1'; $('#caja').classList.remove('oculto'); $('#lf').classList.add('oculto'); $('#lg').classList.add('oculto'); enc.textContent = 'Apagar'; enc.classList.remove('pri'); $('.mandos').after(ahora); ahora.className = 'panel';
+      enc.disabled = false; L.camara = '1'; raiz.classList.add('envivo'); scrollTo(0, 0); $('#caja').classList.remove('oculto'); $('#lf').classList.add('oculto'); $('#lg').classList.add('oculto'); enc.textContent = 'Apagar'; enc.classList.remove('pri'); $('.mandos').after(ahora); ahora.className = 'panel';
       enc.insertAdjacentHTML('beforebegin', '<button class="pri" id="foto">Hacer foto y guardar</button>');
       $('#foto').onclick = async () => { if (!v.videoWidth) return; const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); reposo(); c.toBlob(b => b ? fotoRapida([b]) : aviso('No se pudo hacer la foto'), 'image/jpeg', .92); };
       ahora.innerHTML = '<p id="fd">Preparando el reconocedor…</p>'; let lentas = 0;
       while (sigue()) {
         if (!v.videoWidth) { await new Promise(r => setTimeout(r, 60)); continue; }
         try {
-          const t0 = performance.now(), d = await detectar(await createImageBitmap(v), false, a => { const p = $('#fd'); if (p && a.tipo === 'descarga') p.textContent = `Cargando el reconocedor: ${(a.n / 1e6).toFixed(0)} MB${a.total ? ' de ' + (a.total / 1e6).toFixed(0) : ''}`; }, lado); if (!sigue()) return;
+          const t0 = performance.now(), d = await detectar(await createImageBitmap(v), false, a => { const p = $('#fd'); if (p && a.tipo === 'descarga') p.textContent = `Cargando el reconocedor: ${(a.n / 1e6).toFixed(0)}${a.total ? ' de ' + (a.total / 1e6).toFixed(0) : ''} MB`; else if (p) p.textContent = a.tipo === 'preparando' ? 'Preparando el reconocedor… Puede tardar un poco.' : 'Buscando objetos…'; }, lado); if (!sigue()) return;
           pistas = seguir(pistas, d.cajas.filter(b => b.p >= .3).map(({ c, ...b }) => ({ ...b, n: CLASES[c].uno }))); mostrar();
           $('#pie').textContent = `${(1000 / (performance.now() - t0)).toLocaleString('es-ES', { maximumFractionDigits: 1 })} imágenes por segundo. La foto guardada se mira con más detalle.`;
           // Se ajusta solo a la velocidad del móvil.
@@ -340,7 +347,7 @@ const VISTAS = {
     const uso = await navigator.storage?.estimate?.().catch(() => null), local = ['127.0.0.1', 'localhost'].includes(location.hostname); if (!vale()) return;
     vista.innerHTML = `<div class="cab"><h2>Ajustes</h2></div><div class="rejilla" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))"><div class="panel"><h3>Reconocimiento</h3><label class="campo"><span>Modelo</span><select id="mod"><option value="m">Preciso (43 MB)</option><option value="s">Rápido (20 MB), para móviles modestos</option></select></label><label class="fila"><input type="checkbox" id="comp" style="width:1.4rem;height:1.4rem"> Modo compatible (más lento, si algo falla)</label></div>
     <div class="panel"><h3>Tus datos</h3><p>Están solo en ${window.Android ? 'esta aplicación' : 'este navegador'}${uso?.usage ? `, y ocupan ${(uso.usage / 1e6).toFixed(0)} MB con el reconocedor` : ''}. Si ${window.Android ? 'desinstalas la aplicación o borras sus datos' : 'borras los datos del navegador'}, se pierden: guarda copias.</p><div class="fila"><button class="pri" id="copia">Guardar copia</button><label class="boton">Recuperar copia<input type="file" id="rec" accept=".json,application/json" class="oculto"></label><button id="xls">Exportar a Excel</button></div></div>
-    <div class="panel"><h3>Acerca de</h3><p>Inventario con Foto 1.1.0<br>Aplicación creada por Jose Ferreirós Ferro.</p><p>Software libre con licencia AGPL-3.0. Usa YOLOE de Ultralytics. <a href="https://github.com/Hocombe/inventario-foto" target="_blank" rel="noopener">Código fuente</a> · <a href="LICENCIAS.txt" target="_blank" rel="noopener">Ver licencias</a></p>${local ? '<button id="fin" class="mal">Cerrar la aplicación</button>' : ''}</div></div>`;
+    <div class="panel"><h3>Acerca de</h3><p>Inventario con Foto 1.1.1<br>Aplicación creada por Jose Ferreirós Ferro.</p><p>Software libre con licencia AGPL-3.0. Usa YOLOE de Ultralytics. <a href="https://github.com/Hocombe/inventario-foto" target="_blank" rel="noopener">Código fuente</a> · <a href="LICENCIAS.txt" target="_blank" rel="noopener">Ver licencias</a></p>${local ? '<button id="fin" class="mal">Cerrar la aplicación</button>' : ''}</div></div>`;
     $('#mod').value = L.modelo || 'm'; $('#mod').onchange = e => { L.modelo = e.target.value; aviso('Se usará en la próxima foto'); }; $('#comp').checked = L.compatible === '1'; $('#comp').onchange = e => { L.compatible = e.target.checked ? '1' : '0'; };
     $('#copia').onclick = async () => { try { await bajar(await copia(), `inventario-copia-${new Date().toISOString().slice(0, 10)}.json`); } catch (e) { fallo(e); } }; $('#xls').onclick = () => excel().catch(fallo);
     $('#rec').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f && await preguntar('¿Recuperar esta copia? Añade lo que falte y sustituye lo que coincida; no borra nada más.', 'Recuperar')) try { const [a, b, , d] = await restaurar(await f.text()); aviso(`Recuperados ${a} sitios, ${b} recuentos y ${d} fichas`); pintar(); } catch (x) { fallo(x); } };
