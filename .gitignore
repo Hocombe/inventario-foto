@@ -2,3 +2,6 @@
 registro.log
 __pycache__/
 *.pt
+android/obra/
+*.apk
+*.p12

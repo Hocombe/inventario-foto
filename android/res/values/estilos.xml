@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nombre">Inventario con Foto</string>
+  <color name="petroleo">#0b5d66</color>
+  <style name="Tema" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:colorPrimary">@color/petroleo</item>
+    <item name="android:colorAccent">@color/petroleo</item>
+    <item name="android:windowBackground">@color/petroleo</item>
+  </style>
+</resources>

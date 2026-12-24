@@ -10,7 +10,14 @@ USARLA EN EL MÓVIL
   y elige «Instalar aplicación» o «Añadir a pantalla de inicio».
   Solo se publica el programa. Las fotos y el inventario se quedan en cada dispositivo.
 
+APLICACIÓN ANDROID (.apk)
+  Copia inventario-con-foto-1.0.0.apk al móvil, ábrelo y permite «orígenes desconocidos».
+  Lleva todo dentro y no tiene permiso de internet. Sus datos son independientes de los de la web:
+  para pasarlos, usa Ajustes > Guardar copia y Recuperar copia.
+  Para construirla: android/construir.py. La clave de firma está fuera de esta carpeta, en CLAVES-ANDROID.
+
 CARPETAS
+  android        Código de la aplicación Android
   app            La aplicación completa
   herramientas   Vocabulario (clases.txt) y programas para exportar y medir el modelo.
                  Orden: exportar_modelo.py, reducir_modelo.py, medir_modelo.py

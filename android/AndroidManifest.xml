@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sin permiso de INTERNET a propósito: la aplicación no puede enviar nada. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.hocombe.inventariofoto">
+  <uses-permission android:name="android.permission.CAMERA"/>
+  <uses-feature android:name="android.hardware.camera" android:required="false"/>
+  <application android:label="@string/nombre" android:icon="@mipmap/icono" android:theme="@style/Tema"
+      android:allowBackup="false" android:largeHeap="true" android:enableOnBackInvokedCallback="false">
+    <activity android:name=".Principal" android:exported="true" android:launchMode="singleTask"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale"
+        android:windowSoftInputMode="adjustResize">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <provider android:name=".Fotos" android:authorities="io.github.hocombe.inventariofoto.fotos" android:exported="false" android:grantUriPermissions="true"/>
+  </application>
+</manifest>

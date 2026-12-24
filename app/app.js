@@ -260,17 +260,26 @@ const VISTAS = {
   async ajustes(_, __, vale) {
     const uso = await navigator.storage?.estimate?.().catch(() => null), local = ['127.0.0.1', 'localhost'].includes(location.hostname); if (!vale()) return;
     vista.innerHTML = `<div class="cab"><h2>Ajustes</h2></div><div class="rejilla" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))"><div class="panel"><h3>Reconocimiento</h3><label class="campo"><span>Modelo</span><select id="mod"><option value="m">Preciso (43 MB)</option><option value="s">Rápido (20 MB), para móviles modestos</option></select></label><label class="fila"><input type="checkbox" id="comp" style="width:1.4rem;height:1.4rem"> Modo compatible (más lento, si algo falla)</label></div>
-    <div class="panel"><h3>Tus datos</h3><p>Están solo en este navegador${uso?.usage ? `, y ocupan ${(uso.usage / 1e6).toFixed(0)} MB con el reconocedor` : ''}. Si borras los datos del navegador, se pierden: guarda copias.</p><div class="fila"><button class="pri" id="copia">Guardar copia</button><label class="boton">Recuperar copia<input type="file" id="rec" accept=".json,application/json" class="oculto"></label><button id="xls">Exportar a Excel</button></div></div>
+    <div class="panel"><h3>Tus datos</h3><p>Están solo en ${window.Android ? 'esta aplicación' : 'este navegador'}${uso?.usage ? `, y ocupan ${(uso.usage / 1e6).toFixed(0)} MB con el reconocedor` : ''}. Si ${window.Android ? 'desinstalas la aplicación o borras sus datos' : 'borras los datos del navegador'}, se pierden: guarda copias.</p><div class="fila"><button class="pri" id="copia">Guardar copia</button><label class="boton">Recuperar copia<input type="file" id="rec" accept=".json,application/json" class="oculto"></label><button id="xls">Exportar a Excel</button></div></div>
     <div class="panel"><h3>Acerca de</h3><p>Inventario con Foto 1.0.0<br>Aplicación creada por Jose Ferreirós Ferro.</p><p>Software libre con licencia AGPL-3.0. Usa YOLOE de Ultralytics. <a href="https://github.com/Hocombe/inventario-foto" target="_blank" rel="noopener">Código fuente</a> · <a href="LICENCIAS.txt" target="_blank" rel="noopener">Ver licencias</a></p>${local ? '<button id="fin" class="mal">Cerrar la aplicación</button>' : ''}</div></div>`;
     $('#mod').value = L.modelo || 'm'; $('#mod').onchange = e => { L.modelo = e.target.value; aviso('Se usará en la próxima foto'); }; $('#comp').checked = L.compatible === '1'; $('#comp').onchange = e => { L.compatible = e.target.checked ? '1' : '0'; };
-    $('#copia').onclick = async () => bajar(await copia(), `inventario-copia-${new Date().toISOString().slice(0, 10)}.json`); $('#xls').onclick = () => excel().catch(fallo);
+    $('#copia').onclick = async () => { try { await bajar(await copia(), `inventario-copia-${new Date().toISOString().slice(0, 10)}.json`); } catch (e) { fallo(e); } }; $('#xls').onclick = () => excel().catch(fallo);
     $('#rec').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f && await preguntar('¿Recuperar esta copia? Añade lo que falte y sustituye lo que coincida; no borra nada más.', 'Recuperar')) try { const [a, b, , d] = await restaurar(await f.text()); aviso(`Recuperados ${a} sitios, ${b} recuentos y ${d} fichas`); pintar(); } catch (x) { fallo(x); } };
     if (local) $('#fin').onclick = async () => { if (await preguntar('¿Cerrar la aplicación?', 'Cerrar')) { await fetch('api/cierre', { method: 'POST', headers: { 'X-Inventario': '1' } }).catch(() => {}); document.body.innerHTML = '<main class="vacio"><h2>La aplicación está cerrada</h2><p>Ya puedes cerrar esta pestaña.</p></main>'; } };
   },
   async ayuda(_, __, vale) { const t = await (await fetch('ayuda.html')).text(); if (vale()) vista.innerHTML = t; },
 };
 
-function bajar(blob, nombre) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+async function bajar(blob, nombre) {
+  const A = window.Android; // Puente del .apk: el visor de Android no sabe descargar por sí solo.
+  if (A) {
+    const b = new Uint8Array(await blob.arrayBuffer()), n = 393216; let bien = A.empezar();
+    for (let i = 0; bien && i < b.length; i += n) { let s = ''; for (let k = i; k < Math.min(i + n, b.length); k += 8192) s += String.fromCharCode(...b.subarray(k, Math.min(k + 8192, i + n))); bien = A.trozo(btoa(s)); }
+    if (!bien || !A.acabar(nombre, blob.type || 'application/json')) throw Error('No se pudo guardar el archivo');
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
 export async function libro() {
   const [ss, rr, fo, ff] = await Promise.all(['sitios', 'recuentos', 'fotos', 'fichas'].map(todos)), S = new Map(ss.map(s => [s.id, s.nombre])), w = new ExcelJS.Workbook(); w.creator = 'Inventario con Foto';
   const hoja = (n, cols, filas) => { const h = w.addWorksheet(n, { views: [{ state: 'frozen', ySplit: 1 }] }); h.columns = cols.map(([header, width]) => ({ header, width })); h.addRows(filas); h.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }; h.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B5D66' } }; h.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(1, filas.length + 1), column: cols.length } }; return h; };
@@ -286,12 +295,12 @@ export async function libro() {
   h.getColumn(8).numFmt = h.getColumn(9).numFmt = '#,##0.00'; hoja('Cambios', [['Sitio', 28], ['Objeto', 28], ['Antes', 10], ['Ahora', 10], ['Diferencia', 13]], cam);
   return w.xlsx.writeBuffer();
 }
-async function excel() { bajar(new Blob([await libro()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `inventario-${new Date().toISOString().slice(0, 10)}.xlsx`); aviso('Excel creado'); }
+async function excel() { await bajar(new Blob([await libro()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `inventario-${new Date().toISOString().slice(0, 10)}.xlsx`); aviso('Excel creado'); }
 
 const raiz = document.documentElement;
 const escala = d => { const v = Math.min(1.6, Math.max(.85, +(L.escala || 1) + d)); L.escala = v.toFixed(2); raiz.style.setProperty('--escala', v); };
 $('#menos').onclick = () => escala(-.1); $('#mas').onclick = () => escala(.1);
 $('#tema').onclick = () => { raiz.dataset.tema = L.tema = raiz.dataset.tema === 'oscuro' ? 'claro' : 'oscuro'; };
 $('#plegar').onclick = () => { L.plegado = raiz.classList.toggle('plegado') ? '1' : '0'; };
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn(e));
+if ('serviceWorker' in navigator && !window.Android) navigator.serviceWorker.register('sw.js').catch(e => console.warn(e));
 pintar();
