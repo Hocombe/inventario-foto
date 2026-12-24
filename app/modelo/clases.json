@@ -1,0 +1,770 @@
+[
+{
+"en": "chair",
+"uno": "silla",
+"varios": "sillas",
+"grupo": "Mobiliario"
+},
+{
+"en": "office chair",
+"uno": "silla de oficina",
+"varios": "sillas de oficina",
+"grupo": "Mobiliario"
+},
+{
+"en": "armchair",
+"uno": "sillón",
+"varios": "sillones",
+"grupo": "Mobiliario"
+},
+{
+"en": "stool",
+"uno": "taburete",
+"varios": "taburetes",
+"grupo": "Mobiliario"
+},
+{
+"en": "bench",
+"uno": "banco",
+"varios": "bancos",
+"grupo": "Mobiliario"
+},
+{
+"en": "sofa",
+"uno": "sofá",
+"varios": "sofás",
+"grupo": "Mobiliario"
+},
+{
+"en": "table",
+"uno": "mesa",
+"varios": "mesas",
+"grupo": "Mobiliario"
+},
+{
+"en": "desk",
+"uno": "escritorio",
+"varios": "escritorios",
+"grupo": "Mobiliario"
+},
+{
+"en": "bed",
+"uno": "cama",
+"varios": "camas",
+"grupo": "Mobiliario"
+},
+{
+"en": "nightstand",
+"uno": "mesilla",
+"varios": "mesillas",
+"grupo": "Mobiliario"
+},
+{
+"en": "bookshelf",
+"uno": "estantería",
+"varios": "estanterías",
+"grupo": "Mobiliario"
+},
+{
+"en": "cabinet",
+"uno": "armario",
+"varios": "armarios",
+"grupo": "Mobiliario"
+},
+{
+"en": "filing cabinet",
+"uno": "archivador metálico",
+"varios": "archivadores metálicos",
+"grupo": "Mobiliario"
+},
+{
+"en": "drawer",
+"uno": "cajón",
+"varios": "cajones",
+"grupo": "Mobiliario"
+},
+{
+"en": "coat rack",
+"uno": "perchero",
+"varios": "percheros",
+"grupo": "Mobiliario"
+},
+{
+"en": "mirror",
+"uno": "espejo",
+"varios": "espejos",
+"grupo": "Mobiliario"
+},
+{
+"en": "picture frame",
+"uno": "cuadro",
+"varios": "cuadros",
+"grupo": "Mobiliario"
+},
+{
+"en": "curtain",
+"uno": "cortina",
+"varios": "cortinas",
+"grupo": "Mobiliario"
+},
+{
+"en": "rug",
+"uno": "alfombra",
+"varios": "alfombras",
+"grupo": "Mobiliario"
+},
+{
+"en": "pillow",
+"uno": "cojín",
+"varios": "cojines",
+"grupo": "Mobiliario"
+},
+{
+"en": "whiteboard",
+"uno": "pizarra",
+"varios": "pizarras",
+"grupo": "Mobiliario"
+},
+{
+"en": "trash can",
+"uno": "papelera",
+"varios": "papeleras",
+"grupo": "Mobiliario"
+},
+{
+"en": "lamp",
+"uno": "lámpara",
+"varios": "lámparas",
+"grupo": "Mobiliario"
+},
+{
+"en": "clock",
+"uno": "reloj",
+"varios": "relojes",
+"grupo": "Mobiliario"
+},
+{
+"en": "vase",
+"uno": "jarrón",
+"varios": "jarrones",
+"grupo": "Mobiliario"
+},
+{
+"en": "potted plant",
+"uno": "planta",
+"varios": "plantas",
+"grupo": "Mobiliario"
+},
+{
+"en": "candle",
+"uno": "vela",
+"varios": "velas",
+"grupo": "Mobiliario"
+},
+{
+"en": "flag",
+"uno": "bandera",
+"varios": "banderas",
+"grupo": "Mobiliario"
+},
+{
+"en": "computer monitor",
+"uno": "monitor",
+"varios": "monitores",
+"grupo": "Informática y oficina"
+},
+{
+"en": "television",
+"uno": "televisor",
+"varios": "televisores",
+"grupo": "Informática y oficina"
+},
+{
+"en": "laptop",
+"uno": "portátil",
+"varios": "portátiles",
+"grupo": "Informática y oficina"
+},
+{
+"en": "desktop computer tower",
+"uno": "ordenador de torre",
+"varios": "ordenadores de torre",
+"grupo": "Informática y oficina"
+},
+{
+"en": "computer keyboard",
+"uno": "teclado",
+"varios": "teclados",
+"grupo": "Informática y oficina"
+},
+{
+"en": "computer mouse",
+"uno": "ratón",
+"varios": "ratones",
+"grupo": "Informática y oficina"
+},
+{
+"en": "printer",
+"uno": "impresora",
+"varios": "impresoras",
+"grupo": "Informática y oficina"
+},
+{
+"en": "scanner",
+"uno": "escáner",
+"varios": "escáneres",
+"grupo": "Informática y oficina"
+},
+{
+"en": "projector",
+"uno": "proyector",
+"varios": "proyectores",
+"grupo": "Informática y oficina"
+},
+{
+"en": "telephone",
+"uno": "teléfono fijo",
+"varios": "teléfonos fijos",
+"grupo": "Informática y oficina"
+},
+{
+"en": "cell phone",
+"uno": "móvil",
+"varios": "móviles",
+"grupo": "Informática y oficina"
+},
+{
+"en": "tablet computer",
+"uno": "tableta",
+"varios": "tabletas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "router",
+"uno": "router",
+"varios": "routers",
+"grupo": "Informática y oficina"
+},
+{
+"en": "webcam",
+"uno": "cámara web",
+"varios": "cámaras web",
+"grupo": "Informática y oficina"
+},
+{
+"en": "speaker",
+"uno": "altavoz",
+"varios": "altavoces",
+"grupo": "Informática y oficina"
+},
+{
+"en": "headphones",
+"uno": "auriculares",
+"varios": "auriculares",
+"grupo": "Informática y oficina"
+},
+{
+"en": "microphone",
+"uno": "micrófono",
+"varios": "micrófonos",
+"grupo": "Informática y oficina"
+},
+{
+"en": "camera",
+"uno": "cámara de fotos",
+"varios": "cámaras de fotos",
+"grupo": "Informática y oficina"
+},
+{
+"en": "remote control",
+"uno": "mando a distancia",
+"varios": "mandos a distancia",
+"grupo": "Informática y oficina"
+},
+{
+"en": "power strip",
+"uno": "regleta",
+"varios": "regletas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "hard drive",
+"uno": "disco duro",
+"varios": "discos duros",
+"grupo": "Informática y oficina"
+},
+{
+"en": "calculator",
+"uno": "calculadora",
+"varios": "calculadoras",
+"grupo": "Informática y oficina"
+},
+{
+"en": "stapler",
+"uno": "grapadora",
+"varios": "grapadoras",
+"grupo": "Informática y oficina"
+},
+{
+"en": "scissors",
+"uno": "tijeras",
+"varios": "tijeras",
+"grupo": "Informática y oficina"
+},
+{
+"en": "pen",
+"uno": "bolígrafo",
+"varios": "bolígrafos",
+"grupo": "Informática y oficina"
+},
+{
+"en": "notebook",
+"uno": "cuaderno",
+"varios": "cuadernos",
+"grupo": "Informática y oficina"
+},
+{
+"en": "ring binder",
+"uno": "carpeta archivadora",
+"varios": "carpetas archivadoras",
+"grupo": "Informática y oficina"
+},
+{
+"en": "paper stack",
+"uno": "montón de papel",
+"varios": "montones de papel",
+"grupo": "Informática y oficina"
+},
+{
+"en": "book",
+"uno": "libro",
+"varios": "libros",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "magazine",
+"uno": "revista",
+"varios": "revistas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "vinyl record",
+"uno": "disco de vinilo",
+"varios": "discos de vinilo",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "compact disc case",
+"uno": "CD",
+"varios": "CD",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "turntable",
+"uno": "tocadiscos",
+"varios": "tocadiscos",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "guitar",
+"uno": "guitarra",
+"varios": "guitarras",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "piano",
+"uno": "piano",
+"varios": "pianos",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "music keyboard synthesizer",
+"uno": "sintetizador",
+"varios": "sintetizadores",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "drum",
+"uno": "tambor",
+"varios": "tambores",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "amplifier",
+"uno": "amplificador",
+"varios": "amplificadores",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "game controller",
+"uno": "mando de consola",
+"varios": "mandos de consola",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "ball",
+"uno": "pelota",
+"varios": "pelotas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "toy car",
+"uno": "coche de juguete",
+"varios": "coches de juguete",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "doll",
+"uno": "muñeco",
+"varios": "muñecos",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "teddy bear",
+"uno": "peluche",
+"varios": "peluches",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "bottle",
+"uno": "botella",
+"varios": "botellas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "wine glass",
+"uno": "copa",
+"varios": "copas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "drinking glass",
+"uno": "vaso",
+"varios": "vasos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "cup",
+"uno": "taza",
+"varios": "tazas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "bowl",
+"uno": "cuenco",
+"varios": "cuencos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "plate",
+"uno": "plato",
+"varios": "platos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "fork",
+"uno": "tenedor",
+"varios": "tenedores",
+"grupo": "Cocina y casa"
+},
+{
+"en": "knife",
+"uno": "cuchillo",
+"varios": "cuchillos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "spoon",
+"uno": "cuchara",
+"varios": "cucharas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "frying pan",
+"uno": "sartén",
+"varios": "sartenes",
+"grupo": "Cocina y casa"
+},
+{
+"en": "cooking pot",
+"uno": "olla",
+"varios": "ollas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "kettle",
+"uno": "hervidor",
+"varios": "hervidores",
+"grupo": "Cocina y casa"
+},
+{
+"en": "coffee maker",
+"uno": "cafetera",
+"varios": "cafeteras",
+"grupo": "Cocina y casa"
+},
+{
+"en": "toaster",
+"uno": "tostadora",
+"varios": "tostadoras",
+"grupo": "Cocina y casa"
+},
+{
+"en": "blender",
+"uno": "batidora",
+"varios": "batidoras",
+"grupo": "Cocina y casa"
+},
+{
+"en": "microwave oven",
+"uno": "microondas",
+"varios": "microondas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "oven",
+"uno": "horno",
+"varios": "hornos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "refrigerator",
+"uno": "frigorífico",
+"varios": "frigoríficos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "washing machine",
+"uno": "lavadora",
+"varios": "lavadoras",
+"grupo": "Cocina y casa"
+},
+{
+"en": "sink",
+"uno": "fregadero",
+"varios": "fregaderos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "toilet",
+"uno": "inodoro",
+"varios": "inodoros",
+"grupo": "Cocina y casa"
+},
+{
+"en": "towel",
+"uno": "toalla",
+"varios": "toallas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "fan",
+"uno": "ventilador",
+"varios": "ventiladores",
+"grupo": "Cocina y casa"
+},
+{
+"en": "air conditioner",
+"uno": "aire acondicionado",
+"varios": "aires acondicionados",
+"grupo": "Cocina y casa"
+},
+{
+"en": "heater radiator",
+"uno": "radiador",
+"varios": "radiadores",
+"grupo": "Cocina y casa"
+},
+{
+"en": "vacuum cleaner",
+"uno": "aspiradora",
+"varios": "aspiradoras",
+"grupo": "Cocina y casa"
+},
+{
+"en": "iron",
+"uno": "plancha",
+"varios": "planchas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "bucket",
+"uno": "cubo",
+"varios": "cubos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "can",
+"uno": "lata",
+"varios": "latas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "jar",
+"uno": "tarro",
+"varios": "tarros",
+"grupo": "Almacén y taller"
+},
+{
+"en": "cardboard box",
+"uno": "caja de cartón",
+"varios": "cajas de cartón",
+"grupo": "Almacén y taller"
+},
+{
+"en": "plastic storage box",
+"uno": "caja de plástico",
+"varios": "cajas de plástico",
+"grupo": "Almacén y taller"
+},
+{
+"en": "crate",
+"uno": "cajón de almacén",
+"varios": "cajones de almacén",
+"grupo": "Almacén y taller"
+},
+{
+"en": "basket",
+"uno": "cesta",
+"varios": "cestas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "barrel",
+"uno": "barril",
+"varios": "barriles",
+"grupo": "Almacén y taller"
+},
+{
+"en": "pallet",
+"uno": "palé",
+"varios": "palés",
+"grupo": "Almacén y taller"
+},
+{
+"en": "ladder",
+"uno": "escalera de mano",
+"varios": "escaleras de mano",
+"grupo": "Almacén y taller"
+},
+{
+"en": "fire extinguisher",
+"uno": "extintor",
+"varios": "extintores",
+"grupo": "Almacén y taller"
+},
+{
+"en": "toolbox",
+"uno": "caja de herramientas",
+"varios": "cajas de herramientas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "hammer",
+"uno": "martillo",
+"varios": "martillos",
+"grupo": "Almacén y taller"
+},
+{
+"en": "screwdriver",
+"uno": "destornillador",
+"varios": "destornilladores",
+"grupo": "Almacén y taller"
+},
+{
+"en": "wrench",
+"uno": "llave inglesa",
+"varios": "llaves inglesas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "drill",
+"uno": "taladro",
+"varios": "taladros",
+"grupo": "Almacén y taller"
+},
+{
+"en": "tire",
+"uno": "neumático",
+"varios": "neumáticos",
+"grupo": "Almacén y taller"
+},
+{
+"en": "bicycle",
+"uno": "bicicleta",
+"varios": "bicicletas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "car",
+"uno": "coche",
+"varios": "coches",
+"grupo": "Almacén y taller"
+},
+{
+"en": "motorcycle",
+"uno": "moto",
+"varios": "motos",
+"grupo": "Almacén y taller"
+},
+{
+"en": "backpack",
+"uno": "mochila",
+"varios": "mochilas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "handbag",
+"uno": "bolso",
+"varios": "bolsos",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "suitcase",
+"uno": "maleta",
+"varios": "maletas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "umbrella",
+"uno": "paraguas",
+"varios": "paraguas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "shoe",
+"uno": "zapato",
+"varios": "zapatos",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "hat",
+"uno": "sombrero",
+"varios": "sombreros",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "jacket",
+"uno": "chaqueta",
+"varios": "chaquetas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "shirt",
+"uno": "camisa",
+"varios": "camisas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "glasses",
+"uno": "gafas",
+"varios": "gafas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "watch",
+"uno": "reloj de pulsera",
+"varios": "relojes de pulsera",
+"grupo": "Ropa y objetos personales"
+}
+]

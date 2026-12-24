@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Inventario con Foto</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<meta name="theme-color" content="#0b5d66"><link rel="stylesheet" href="estilo.css"><script src="tema.js"></script></head>
+<body>
+<header class="barra"><button id="plegar" class="ico" aria-label="Plegar el menú" title="Plegar el menú">☰</button><h1>Inventario con Foto</h1>
+<div class="grupo"><button id="menos" class="ico" aria-label="Letra más pequeña">A−</button><button id="mas" class="ico" aria-label="Letra más grande">A+</button><button id="tema" class="ico" aria-label="Cambiar modo claro u oscuro">◐</button></div></header>
+<nav id="menu" aria-label="Secciones"></nav>
+<main id="vista" tabindex="-1"></main>
+<footer>Aplicación creada por Jose Ferreirós Ferro</footer>
+<div id="aviso" role="status" aria-live="polite"></div><dialog id="dlg"></dialog>
+<script src="lib/exceljs.min.js" defer></script><script src="lib/zxing_reader.js" defer></script><script type="module" src="app.js"></script>
+</body></html>

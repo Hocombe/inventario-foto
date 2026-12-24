@@ -1,0 +1,1 @@
+(function(){var r=document.documentElement,l=localStorage;r.dataset.tema=l.tema||(matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro');r.style.setProperty('--escala',l.escala||1);if(l.plegado==='1')r.classList.add('plegado')})();

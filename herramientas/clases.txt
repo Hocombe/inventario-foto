@@ -1,0 +1,129 @@
+# inglés que entiende el modelo | singular | plural | grupo
+chair|silla|sillas|Mobiliario
+office chair|silla de oficina|sillas de oficina|Mobiliario
+armchair|sillón|sillones|Mobiliario
+stool|taburete|taburetes|Mobiliario
+bench|banco|bancos|Mobiliario
+sofa|sofá|sofás|Mobiliario
+table|mesa|mesas|Mobiliario
+desk|escritorio|escritorios|Mobiliario
+bed|cama|camas|Mobiliario
+nightstand|mesilla|mesillas|Mobiliario
+bookshelf|estantería|estanterías|Mobiliario
+cabinet|armario|armarios|Mobiliario
+filing cabinet|archivador metálico|archivadores metálicos|Mobiliario
+drawer|cajón|cajones|Mobiliario
+coat rack|perchero|percheros|Mobiliario
+mirror|espejo|espejos|Mobiliario
+picture frame|cuadro|cuadros|Mobiliario
+curtain|cortina|cortinas|Mobiliario
+rug|alfombra|alfombras|Mobiliario
+pillow|cojín|cojines|Mobiliario
+whiteboard|pizarra|pizarras|Mobiliario
+trash can|papelera|papeleras|Mobiliario
+lamp|lámpara|lámparas|Mobiliario
+clock|reloj|relojes|Mobiliario
+vase|jarrón|jarrones|Mobiliario
+potted plant|planta|plantas|Mobiliario
+candle|vela|velas|Mobiliario
+flag|bandera|banderas|Mobiliario
+computer monitor|monitor|monitores|Informática y oficina
+television|televisor|televisores|Informática y oficina
+laptop|portátil|portátiles|Informática y oficina
+desktop computer tower|ordenador de torre|ordenadores de torre|Informática y oficina
+computer keyboard|teclado|teclados|Informática y oficina
+computer mouse|ratón|ratones|Informática y oficina
+printer|impresora|impresoras|Informática y oficina
+scanner|escáner|escáneres|Informática y oficina
+projector|proyector|proyectores|Informática y oficina
+telephone|teléfono fijo|teléfonos fijos|Informática y oficina
+cell phone|móvil|móviles|Informática y oficina
+tablet computer|tableta|tabletas|Informática y oficina
+router|router|routers|Informática y oficina
+webcam|cámara web|cámaras web|Informática y oficina
+speaker|altavoz|altavoces|Informática y oficina
+headphones|auriculares|auriculares|Informática y oficina
+microphone|micrófono|micrófonos|Informática y oficina
+camera|cámara de fotos|cámaras de fotos|Informática y oficina
+remote control|mando a distancia|mandos a distancia|Informática y oficina
+power strip|regleta|regletas|Informática y oficina
+hard drive|disco duro|discos duros|Informática y oficina
+calculator|calculadora|calculadoras|Informática y oficina
+stapler|grapadora|grapadoras|Informática y oficina
+scissors|tijeras|tijeras|Informática y oficina
+pen|bolígrafo|bolígrafos|Informática y oficina
+notebook|cuaderno|cuadernos|Informática y oficina
+ring binder|carpeta archivadora|carpetas archivadoras|Informática y oficina
+paper stack|montón de papel|montones de papel|Informática y oficina
+book|libro|libros|Libros, música y ocio
+magazine|revista|revistas|Libros, música y ocio
+vinyl record|disco de vinilo|discos de vinilo|Libros, música y ocio
+compact disc case|CD|CD|Libros, música y ocio
+turntable|tocadiscos|tocadiscos|Libros, música y ocio
+guitar|guitarra|guitarras|Libros, música y ocio
+piano|piano|pianos|Libros, música y ocio
+music keyboard synthesizer|sintetizador|sintetizadores|Libros, música y ocio
+drum|tambor|tambores|Libros, música y ocio
+amplifier|amplificador|amplificadores|Libros, música y ocio
+game controller|mando de consola|mandos de consola|Libros, música y ocio
+ball|pelota|pelotas|Libros, música y ocio
+toy car|coche de juguete|coches de juguete|Libros, música y ocio
+doll|muñeco|muñecos|Libros, música y ocio
+teddy bear|peluche|peluches|Libros, música y ocio
+bottle|botella|botellas|Cocina y casa
+wine glass|copa|copas|Cocina y casa
+drinking glass|vaso|vasos|Cocina y casa
+cup|taza|tazas|Cocina y casa
+bowl|cuenco|cuencos|Cocina y casa
+plate|plato|platos|Cocina y casa
+fork|tenedor|tenedores|Cocina y casa
+knife|cuchillo|cuchillos|Cocina y casa
+spoon|cuchara|cucharas|Cocina y casa
+frying pan|sartén|sartenes|Cocina y casa
+cooking pot|olla|ollas|Cocina y casa
+kettle|hervidor|hervidores|Cocina y casa
+coffee maker|cafetera|cafeteras|Cocina y casa
+toaster|tostadora|tostadoras|Cocina y casa
+blender|batidora|batidoras|Cocina y casa
+microwave oven|microondas|microondas|Cocina y casa
+oven|horno|hornos|Cocina y casa
+refrigerator|frigorífico|frigoríficos|Cocina y casa
+washing machine|lavadora|lavadoras|Cocina y casa
+sink|fregadero|fregaderos|Cocina y casa
+toilet|inodoro|inodoros|Cocina y casa
+towel|toalla|toallas|Cocina y casa
+fan|ventilador|ventiladores|Cocina y casa
+air conditioner|aire acondicionado|aires acondicionados|Cocina y casa
+heater radiator|radiador|radiadores|Cocina y casa
+vacuum cleaner|aspiradora|aspiradoras|Cocina y casa
+iron|plancha|planchas|Cocina y casa
+bucket|cubo|cubos|Cocina y casa
+can|lata|latas|Almacén y taller
+jar|tarro|tarros|Almacén y taller
+cardboard box|caja de cartón|cajas de cartón|Almacén y taller
+plastic storage box|caja de plástico|cajas de plástico|Almacén y taller
+crate|cajón de almacén|cajones de almacén|Almacén y taller
+basket|cesta|cestas|Almacén y taller
+barrel|barril|barriles|Almacén y taller
+pallet|palé|palés|Almacén y taller
+ladder|escalera de mano|escaleras de mano|Almacén y taller
+fire extinguisher|extintor|extintores|Almacén y taller
+toolbox|caja de herramientas|cajas de herramientas|Almacén y taller
+hammer|martillo|martillos|Almacén y taller
+screwdriver|destornillador|destornilladores|Almacén y taller
+wrench|llave inglesa|llaves inglesas|Almacén y taller
+drill|taladro|taladros|Almacén y taller
+tire|neumático|neumáticos|Almacén y taller
+bicycle|bicicleta|bicicletas|Almacén y taller
+car|coche|coches|Almacén y taller
+motorcycle|moto|motos|Almacén y taller
+backpack|mochila|mochilas|Ropa y objetos personales
+handbag|bolso|bolsos|Ropa y objetos personales
+suitcase|maleta|maletas|Ropa y objetos personales
+umbrella|paraguas|paraguas|Ropa y objetos personales
+shoe|zapato|zapatos|Ropa y objetos personales
+hat|sombrero|sombreros|Ropa y objetos personales
+jacket|chaqueta|chaquetas|Ropa y objetos personales
+shirt|camisa|camisas|Ropa y objetos personales
+glasses|gafas|gafas|Ropa y objetos personales
+watch|reloj de pulsera|relojes de pulsera|Ropa y objetos personales

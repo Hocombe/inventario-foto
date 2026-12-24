@@ -1,0 +1,4 @@
+.claude/
+registro.log
+__pycache__/
+*.pt

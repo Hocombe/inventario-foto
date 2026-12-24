@@ -1,0 +1,19 @@
+INVENTARIO CON FOTO 1.0.0
+Aplicación creada por Jose Ferreirós Ferro
+
+ABRIRLA EN EL ORDENADOR
+  Doble clic en «ABRIR INVENTARIO.vbs». Necesita Python instalado.
+  Para salir: Ajustes > Cerrar la aplicación.
+
+USARLA EN EL MÓVIL
+  Abre https://hocombe.github.io/inventario-foto/ en el móvil
+  y elige «Instalar aplicación» o «Añadir a pantalla de inicio».
+  Solo se publica el programa. Las fotos y el inventario se quedan en cada dispositivo.
+
+CARPETAS
+  app            La aplicación completa
+  herramientas   Vocabulario (clases.txt) y programas para exportar y medir el modelo.
+                 Orden: exportar_modelo.py, reducir_modelo.py, medir_modelo.py
+  servidor.py    Servidor local, solo accesible desde este ordenador
+
+Licencia: GNU AGPL-3.0 (ver LICENSE y app/LICENCIAS.txt)
