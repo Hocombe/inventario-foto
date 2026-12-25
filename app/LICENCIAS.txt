@@ -3,8 +3,10 @@ Licencia: GNU AGPL-3.0 (https://www.gnu.org/licenses/agpl-3.0.html). Código fue
 
 El modelo YOLOE-26 es de Ultralytics (AGPL-3.0, https://github.com/ultralytics/ultralytics),
 exportado con un vocabulario propio y con los pesos en 16 bits.
-Los pesos están modificados (24/12/2026): se han entrenado de nuevo con las anotaciones LVIS v1 (CC BY 4.0,
-https://www.lvisdataset.org) y las fotos de COCO 2017 (https://cocodataset.org; cada foto conserva la licencia de su autor).
+Los pesos están modificados (25/12/2026): se han entrenado de nuevo con las anotaciones LVIS v1 (CC BY 4.0,
+https://www.lvisdataset.org) y las fotos de COCO 2017 (https://cocodataset.org; cada foto conserva la licencia de su autor),
+y con las anotaciones de Open Images V7 (Google LLC, CC BY 4.0, https://storage.googleapis.com/openimages/web/index.html)
+y sus fotos (publicadas en Flickr por sus autores como CC BY 2.0).
 Las fotos no se incluyen. Los programas de entrenamiento están en herramientas/entrenamiento.
 ONNX Runtime Web - Microsoft - MIT (https://github.com/microsoft/onnxruntime)
 

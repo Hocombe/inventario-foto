@@ -4,7 +4,7 @@ ort.env.wasm.wasmPaths = new URL('./lib/', import.meta.url).href;
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
 // Se guardan las dos sesiones: la rápida para el directo y la precisa para las fotos.
 const sesiones = new Map();
-let sesion = null, motor = '', clases = 0;
+let sesion = null, motor = '';
 const MINIMO = 0.12;
 
 async function bajar(url) {
@@ -67,9 +67,8 @@ async function mirar(img, z, lado) {
   const sal = await sesion.run({ [sesion.inputNames[0]]: new ort.Tensor('float32', t, [1, 3, H, W]) });
   const o = sal[sesion.outputNames[0]], [, , A] = o.dims, y = o.data, r = [];
   for (let a = 0; a < A; a++) {
-    let p = MINIMO, c = -1;
-    for (let q = 0; q < clases; q++) { const v = y[(4 + q) * A + a]; if (v > p) { p = v; c = q; } }
-    if (c < 0) continue;
+    const p = y[4 * A + a], c = y[5 * A + a]; // El modelo ya da la mejor clase de cada punto.
+    if (!(p > MINIMO)) continue;
     const cx = y[a], cy = y[A + a], bw = y[2 * A + a] / 2, bh = y[3 * A + a] / 2;
     r.push({ c, p, x1: Math.max(0, cx - bw), y1: Math.max(0, cy - bh), x2: Math.min(w, cx + bw), y2: Math.min(h, cy + bh) });
   }
@@ -82,10 +81,11 @@ async function mirar(img, z, lado) {
 
 let cola = Promise.resolve();
 onmessage = ({ data }) => { cola = cola.then(() => atender(data)); };
-async function atender({ id, blob, modelo, compatible, fondo, numClases, lado = 640 }) {
+async function atender({ id, blob, modelo, compatible, fondo, lado = 640 }) {
   try {
-    clases = numClases;
     await preparar(modelo, compatible);
+    // Más resolución encuentra más, pero en el procesador tardaría demasiado.
+    if (motor === 'procesador') lado = Math.min(lado, 640);
     const img = blob instanceof ImageBitmap ? blob : await createImageBitmap(blob), { width: w, height: h } = img, zonas = [{ x: 0, y: 0, w, h }];
     if (fondo) {
       const tw = w * 0.6, th = h * 0.6;
@@ -94,7 +94,8 @@ async function atender({ id, blob, modelo, compatible, fondo, numClases, lado = 
     const t0 = performance.now(); let todas = [];
     for (let i = 0; i < zonas.length; i++) {
       postMessage({ tipo: 'mirando', i: i + 1, de: zonas.length });
-      todas.push(...await mirar(img, zonas[i], lado));
+      try { todas.push(...await mirar(img, zonas[i], lado)); }
+      catch (e) { if (lado <= 640) throw e; console.warn('No cabe el tamaño grande:', e.message); lado = 640; todas.push(...await mirar(img, zonas[i], lado)); }
     }
     if (fondo) todas = sinRepetir(todas, 0.5);
     img.close();

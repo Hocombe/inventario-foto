@@ -1,0 +1,552 @@
+# inglés | singular | plural | grupo | LVIS | Open Images
+person|persona|personas|Personas y animales|person|Person,Man,Woman,Boy,Girl
+dog|perro|perros|Personas y animales|dog,puppy,bulldog,pug-dog,dalmatian,shepherd_dog|Dog
+cat|gato|gatos|Personas y animales|cat,kitten|Cat
+bird|pájaro|pájaros|Personas y animales|bird,gull,pigeon,seabird,crow,hummingbird,dove|Bird,Sparrow,Blue jay,Raven,Magpie,Canary,Woodpecker
+horse|caballo|caballos|Personas y animales|horse,foal,pony|Horse
+cow|vaca|vacas|Personas y animales|cow,bull,calf|Cattle,Bull
+sheep|oveja|ovejas|Personas y animales|sheep,lamb_(animal),black_sheep,ram_(animal)|Sheep
+goat|cabra|cabras|Personas y animales|goat|Goat
+pig|cerdo|cerdos|Personas y animales|hog|Pig
+chicken|gallina|gallinas|Personas y animales|chicken_(animal),cock|Chicken
+duck|pato|patos|Personas y animales|duck,duckling,mallard|Duck
+goose|ganso|gansos|Personas y animales|goose|Goose
+rabbit|conejo|conejos|Personas y animales|rabbit|Rabbit
+elephant|elefante|elefantes|Personas y animales|elephant|Elephant
+giraffe|jirafa|jirafas|Personas y animales|giraffe|Giraffe
+zebra|cebra|cebras|Personas y animales|zebra|Zebra
+bear|oso|osos|Personas y animales|bear,polar_bear,grizzly|Bear,Brown bear,Polar bear
+panda|oso panda|osos panda|Personas y animales|giant_panda|Panda
+monkey|mono|monos|Personas y animales|monkey,gorilla,baboon|Monkey
+lion|león|leones|Personas y animales|lion|Lion
+tiger|tigre|tigres|Personas y animales|tiger|Tiger
+deer|ciervo|ciervos|Personas y animales|deer,elk|Deer
+donkey|burro|burros|Personas y animales|domestic_ass|Mule
+camel|camello|camellos|Personas y animales|camel|Camel
+fish|pez|peces|Personas y animales|fish,goldfish|Fish,Goldfish
+shark|tiburón|tiburones|Personas y animales|shark|Shark
+dolphin|delfín|delfines|Personas y animales|dolphin|Dolphin
+turtle|tortuga|tortugas|Personas y animales|turtle|Turtle,Tortoise,Sea turtle
+frog|rana|ranas|Personas y animales|frog|Frog
+snake|serpiente|serpientes|Personas y animales|snake|Snake
+lizard|lagarto|lagartos|Personas y animales|lizard|Lizard
+crocodile|cocodrilo|cocodrilos|Personas y animales|alligator|Crocodile
+butterfly|mariposa|mariposas|Personas y animales|butterfly|Butterfly
+bee|abeja|abejas|Personas y animales||Bee
+spider|araña|arañas|Personas y animales|spider|Spider
+beetle|escarabajo|escarabajos|Personas y animales|beetle|Beetle
+ladybug|mariquita|mariquitas|Personas y animales|ladybug|Ladybug
+snail|caracol|caracoles|Personas y animales|escargot|Snail
+crab|cangrejo|cangrejos|Personas y animales|crab_(animal)|Crab
+starfish|estrella de mar|estrellas de mar|Personas y animales|starfish|Starfish
+seashell|concha|conchas|Personas y animales|seashell|
+squirrel|ardilla|ardillas|Personas y animales|squirrel|Squirrel
+hamster|hámster|hámsteres|Personas y animales|hamster|Hamster
+mouse animal|ratón (animal)|ratones (animal)|Personas y animales|rat|Mouse
+hedgehog|erizo|erizos|Personas y animales||Hedgehog
+fox|zorro|zorros|Personas y animales||Fox
+owl|búho|búhos|Personas y animales|owl|Owl
+eagle|águila|águilas|Personas y animales|eagle,falcon,vulture|Eagle,Falcon
+parrot|loro|loros|Personas y animales|parrot,parakeet|Parrot
+penguin|pingüino|pingüinos|Personas y animales|penguin|Penguin
+swan|cisne|cisnes|Personas y animales||Swan
+ostrich|avestruz|avestruces|Personas y animales|ostrich|Ostrich
+flamingo|flamenco|flamencos|Personas y animales|flamingo|
+pelican|pelícano|pelícanos|Personas y animales|pelican|
+rhinoceros|rinoceronte|rinocerontes|Personas y animales|rhinoceros|Rhinoceros
+hippopotamus|hipopótamo|hipopótamos|Personas y animales|hippopotamus|Hippopotamus
+kangaroo|canguro|canguros|Personas y animales||Kangaroo
+seal animal|foca|focas|Personas y animales||Harbor seal,Sea lion
+whale|ballena|ballenas|Personas y animales||Whale
+flower bouquet|ramo de flores|ramos de flores|Plantas y jardín|flower_arrangement,bouquet|
+flower|flor|flores|Plantas y jardín|sunflower,carnation|Flower,Rose,Lily,Common sunflower
+flowerpot|maceta|macetas|Plantas y jardín|flowerpot|Flowerpot
+wreath|corona de flores|coronas de flores|Plantas y jardín|wreath|
+christmas tree|árbol de Navidad|árboles de Navidad|Plantas y jardín|Christmas_tree|Christmas tree
+palm tree|palmera|palmeras|Plantas y jardín||Palm tree
+tree|árbol|árboles|Plantas y jardín||Tree
+pine cone|piña de pino|piñas de pino|Plantas y jardín|pinecone|
+log|tronco|troncos|Plantas y jardín|log|
+watering can|regadera|regaderas|Plantas y jardín|watering_can|
+garden hose|manguera|mangueras|Plantas y jardín|hose,garden_hose,fire_hose|
+lawn mower|cortacésped|cortacéspedes|Plantas y jardín|lawn_mower|
+wheelbarrow|carretilla|carretillas|Plantas y jardín|barrow|
+rake|rastrillo|rastrillos|Plantas y jardín||
+shovel|pala|palas|Plantas y jardín|shovel|
+pruning shears|tijeras de podar|tijeras de podar|Plantas y jardín|clippers_(for_plants),shears|
+birdcage|jaula|jaulas|Plantas y jardín|birdcage|
+birdhouse|casita de pájaros|casitas de pájaros|Plantas y jardín|birdhouse,birdfeeder|
+fountain|fuente|fuentes|Plantas y jardín||Fountain
+parasol|sombrilla|sombrillas|Plantas y jardín||
+barbecue grill|barbacoa|barbacoas|Plantas y jardín|grill|
+hammock|hamaca|hamacas|Plantas y jardín|hammock|
+tent|tienda de campaña|tiendas de campaña|Plantas y jardín||Tent
+aquarium|acuario|acuarios|Plantas y jardín|aquarium,fishbowl|
+dog bed|cama de mascota|camas de mascota|Plantas y jardín||Dog bed
+dog collar|collar de perro|collares de perro|Plantas y jardín|dog_collar|
+rocking chair|mecedora|mecedoras|Mobiliario|rocking_chair|
+high chair|trona|tronas|Mobiliario|highchair|
+crib|cuna|cunas|Mobiliario|crib|Infant bed
+ottoman|puf|pufs|Mobiliario|ottoman,beanbag|
+chest of drawers|cómoda|cómodas|Mobiliario|dresser|Chest of drawers
+shelf|estante|estantes|Mobiliario||Shelf
+locker|taquilla|taquillas|Mobiliario|locker|
+mattress|colchón|colchones|Mobiliario|mattress|
+headboard|cabecero|cabeceros|Mobiliario|headboard|
+window|ventana|ventanas|Mobiliario||Window
+door|puerta|puertas|Mobiliario||Door
+window blind|persiana|persianas|Mobiliario||Window blind
+stairs|escaleras|escaleras|Mobiliario||Stairs
+fireplace|chimenea|chimeneas|Mobiliario|fireplace|Fireplace
+chandelier|lámpara de araña|lámparas de araña|Mobiliario|chandelier|
+light bulb|bombilla|bombillas|Mobiliario|lightbulb|Light bulb
+lantern|farol|faroles|Mobiliario|lantern,oil_lamp|Lantern
+candlestick|candelabro|candelabros|Mobiliario|candle_holder|
+poster|póster|pósteres|Mobiliario|poster|Poster
+bulletin board|tablón de anuncios|tablones de anuncios|Mobiliario|bulletin_board,corkboard|
+sculpture|escultura|esculturas|Mobiliario|statue_(sculpture),sculpture|Sculpture,Bronze sculpture,Bust
+figurine|figurita|figuritas|Mobiliario|figurine|
+globe|globo terráqueo|globos terráqueos|Mobiliario|globe|
+easel|caballete|caballetes|Mobiliario|easel|
+blanket|manta|mantas|Mobiliario|blanket,quilt,bedspread|
+tablecloth|mantel|manteles|Mobiliario|tablecloth|
+doormat|felpudo|felpudos|Mobiliario|doormat|
+coat hanger|percha|perchas|Mobiliario|coat_hanger|
+hook|gancho|ganchos|Mobiliario|hook|
+wall socket|enchufe|enchufes|Mobiliario|wall_socket|Power plugs and sockets
+light switch|interruptor|interruptores|Mobiliario||Light switch
+thermostat|termostato|termostatos|Mobiliario|thermostat|
+fire alarm|alarma de incendios|alarmas de incendios|Mobiliario|fire_alarm|
+air vent|rejilla de ventilación|rejillas de ventilación|Mobiliario|vent|
+water heater|calentador de agua|calentadores de agua|Mobiliario|water_heater|
+stove heater|estufa|estufas|Mobiliario|heater|Wood-burning stove
+desk phone headset|centralita|centralitas|Informática y oficina||
+fax machine|fax|faxes|Informática y oficina||Fax
+paper shredder|destructora de papel|destructoras de papel|Informática y oficina|shredder_(for_paper)|
+typewriter|máquina de escribir|máquinas de escribir|Informática y oficina|typewriter|
+cash register|caja registradora|cajas registradoras|Informática y oficina|cash_register|
+mouse pad|alfombrilla de ratón|alfombrillas de ratón|Informática y oficina|mousepad|
+usb flash drive|memoria USB|memorias USB|Informática y oficina||
+charger|cargador|cargadores|Informática y oficina||
+cable|cable|cables|Informática y oficina||
+battery|pila|pilas|Informática y oficina|battery|
+smart watch|reloj inteligente|relojes inteligentes|Informática y oficina||
+radio|radio|radios|Informática y oficina|radio_receiver|
+stereo system|equipo de música|equipos de música|Informática y oficina|stereo_(sound_system),CD_player|Cassette deck
+video camera|videocámara|videocámaras|Informática y oficina|television_camera|
+camera lens|objetivo de cámara|objetivos de cámara|Informática y oficina|camera_lens,telephoto_lens|
+tripod|trípode|trípodes|Informática y oficina|tripod|Tripod
+drone|dron|drones|Informática y oficina|drone|
+satellite dish|antena parabólica|antenas parabólicas|Informática y oficina|dish_antenna|
+antenna|antena|antenas|Informática y oficina|antenna|
+mp3 player|reproductor de música|reproductores de música|Informática y oficina|iPod|Ipod
+pencil|lápiz|lápices|Informática y oficina|pencil|
+marker|rotulador|rotuladores|Informática y oficina|marker,Sharpie|
+crayon|cera de colores|ceras de colores|Informática y oficina|crayon|
+paintbrush|pincel|pinceles|Informática y oficina|paintbrush|
+eraser|goma de borrar|gomas de borrar|Informática y oficina|eraser|Eraser
+ruler|regla|reglas|Informática y oficina|measuring_stick|Ruler
+pencil sharpener|sacapuntas|sacapuntas|Informática y oficina|pencil_sharpener|Pencil sharpener
+pencil case|estuche|estuches|Informática y oficina|pencil_box|Pencil case
+paper cutter|guillotina|guillotinas|Informática y oficina||Paper cutter
+hole punch|taladradora de papel|taladradoras de papel|Informática y oficina|puncher|
+adhesive tape|cinta adhesiva|cintas adhesivas|Informática y oficina|tape_(sticky_cloth_or_paper),duct_tape|Adhesive tape
+rubber stamp|sello de caucho|sellos de caucho|Informática y oficina||
+glue bottle|pegamento|pegamentos|Informática y oficina||
+paper clip|clip|clips|Informática y oficina|clip|
+thumbtack|chincheta|chinchetas|Informática y oficina|thumbtack|
+clipboard|portapapeles|portapapeles|Informática y oficina|clipboard|
+envelope|sobre|sobres|Informática y oficina|envelope|Envelope
+notepad|bloc de notas|blocs de notas|Informática y oficina|notepad|
+newspaper|periódico|periódicos|Informática y oficina|newspaper|
+calendar|calendario|calendarios|Informática y oficina|calendar|
+map|mapa|mapas|Informática y oficina|map,road_map|
+business card|tarjeta|tarjetas|Informática y oficina|business_card,card,identity_card|
+postcard|postal|postales|Informática y oficina|postcard|
+receipt|recibo|recibos|Informática y oficina|receipt|
+brochure|folleto|folletos|Informática y oficina|booklet|
+rubber band|goma elástica|gomas elásticas|Informática y oficina|rubber_band|
+trophy|trofeo|trofeos|Libros, música y ocio|trophy_cup,award|
+medal|medalla|medallas|Libros, música y ocio||
+violin|violín|violines|Libros, música y ocio|violin|Violin
+cello|violonchelo|violonchelos|Libros, música y ocio||Cello
+saxophone|saxofón|saxofones|Libros, música y ocio|saxophone|Saxophone
+trumpet|trompeta|trompetas|Libros, música y ocio|cornet|Trumpet,French horn
+trombone|trombón|trombones|Libros, música y ocio||Trombone
+flute|flauta|flautas|Libros, música y ocio||Flute,Oboe
+clarinet|clarinete|clarinetes|Libros, música y ocio|clarinet|
+accordion|acordeón|acordeones|Libros, música y ocio||Accordion
+harmonica|armónica|armónicas|Libros, música y ocio||Harmonica
+harp|arpa|arpas|Libros, música y ocio||Harp
+banjo|banjo|banjos|Libros, música y ocio|banjo|Banjo
+bagpipes|gaita|gaitas|Libros, música y ocio|bagpipe|
+tambourine|pandereta|panderetas|Libros, música y ocio|tambourine|
+maraca|maraca|maracas|Libros, música y ocio||Maraca
+cymbal|platillo|platillos|Libros, música y ocio|cymbal|
+bell|campana|campanas|Libros, música y ocio|bell,cowbell|
+music stand|atril|atriles|Libros, música y ocio||
+cassette tape|cinta de casete|cintas de casete|Libros, música y ocio|cassette|
+videotape|cinta de vídeo|cintas de vídeo|Libros, música y ocio|videotape|
+game console|consola|consolas|Libros, música y ocio||
+joystick|palanca de mando|palancas de mando|Libros, música y ocio|joystick|
+playing cards|baraja|barajas|Libros, música y ocio||
+dice|dado|dados|Libros, música y ocio|die|Dice
+chessboard|tablero de ajedrez|tableros de ajedrez|Libros, música y ocio|chessboard,checkerboard|
+board game|juego de mesa|juegos de mesa|Libros, música y ocio|gameboard|
+puzzle|puzle|puzles|Libros, música y ocio||
+lego brick|pieza de construcción|piezas de construcción|Libros, música y ocio|Lego|
+toy|juguete|juguetes|Libros, música y ocio|toy|Toy,Dinosaur
+balloon|globo|globos|Libros, música y ocio|balloon|Balloon
+kite|cometa|cometas|Libros, música y ocio|kite|Kite
+billiard table|mesa de billar|mesas de billar|Libros, música y ocio|pool_table|Billiard table
+dartboard|diana|dianas|Libros, música y ocio|dartboard|
+gift box|regalo|regalos|Libros, música y ocio|gift_wrap|
+mask|máscara|máscaras|Libros, música y ocio|mask|
+tennis racket|raqueta|raquetas|Deporte|tennis_racket,racket|Tennis racket,Racket
+table tennis racket|pala de ping-pong|palas de ping-pong|Deporte||Table tennis racket
+baseball bat|bate de béisbol|bates de béisbol|Deporte|baseball_bat|Baseball bat
+baseball glove|guante de béisbol|guantes de béisbol|Deporte|baseball_glove|Baseball glove
+golf club|palo de golf|palos de golf|Deporte|golf_club|
+hockey stick|palo de hockey|palos de hockey|Deporte|hockey_stick|
+skateboard|monopatín|monopatines|Deporte|skateboard|Skateboard
+roller skates|patín|patines|Deporte|roller_skate,Rollerblade,ice_skate|Roller skates
+skis|esquí|esquís|Deporte|ski|Ski
+ski pole|bastón de esquí|bastones de esquí|Deporte|ski_pole|
+snowboard|tabla de snowboard|tablas de snowboard|Deporte|snowboard|Snowboard
+surfboard|tabla de surf|tablas de surf|Deporte|surfboard|Surfboard
+frisbee|disco volador|discos voladores|Deporte|frisbee|Flying disc
+dumbbell|mancuerna|mancuernas|Deporte|dumbbell,barbell|Dumbbell
+yoga mat|esterilla|esterillas|Deporte|mat_(gym_equipment)|
+treadmill|cinta de correr|cintas de correr|Deporte||Treadmill
+stationary bicycle|bicicleta estática|bicicletas estáticas|Deporte||Stationary bicycle
+punching bag|saco de boxeo|sacos de boxeo|Deporte||Punching bag
+boxing glove|guante de boxeo|guantes de boxeo|Deporte|boxing_glove|
+helmet|casco|cascos|Deporte|helmet,football_helmet|Helmet,Bicycle helmet,Football helmet
+swimming goggles|gafas de protección|gafas de protección|Deporte|goggles|Goggles
+swimming flippers|aletas de buceo|aletas de buceo|Deporte|flipper_(footwear)|
+life jacket|chaleco salvavidas|chalecos salvavidas|Deporte|life_jacket|Personal flotation device
+life buoy|salvavidas|salvavidas|Deporte|life_buoy|
+paddle|remo|remos|Deporte|paddle,oar|Paddle
+fishing rod|caña de pescar|cañas de pescar|Deporte|fishing_rod|
+sleeping bag|saco de dormir|sacos de dormir|Deporte|sleeping_bag|
+bow and arrow|arco y flechas|arcos y flechas|Deporte|bow_(weapon)|Bow and arrow
+trampoline|cama elástica|camas elásticas|Deporte|trampoline|
+teapot|tetera|teteras|Cocina y casa|teapot|Teapot
+pitcher|jarra|jarras|Cocina y casa|pitcher_(vessel_for_liquid),cream_pitcher|Pitcher (Container),Jug
+thermos bottle|termo|termos|Cocina y casa|thermos_bottle|
+saucer|platillo de taza|platillos de taza|Cocina y casa|saucer|Saucer
+serving tray|bandeja|bandejas|Cocina y casa|tray,platter|Serving tray,Platter
+paper plate|plato desechable|platos desechables|Cocina y casa|paper_plate|
+paper cup|vaso desechable|vasos desechables|Cocina y casa|Dixie_cup|
+shot glass|vaso de chupito|vasos de chupito|Cocina y casa|shot_glass|
+chopsticks|palillo chino|palillos chinos|Cocina y casa|chopstick|Chopsticks
+drinking straw|pajita|pajitas|Cocina y casa|straw_(for_drinking)|Drinking straw
+toothpick|palillo|palillos|Cocina y casa|toothpick|
+spatula|espátula de cocina|espátulas de cocina|Cocina y casa|spatula|Spatula
+ladle|cucharón|cucharones|Cocina y casa|ladle|Ladle
+whisk|batidor de varillas|batidores de varillas|Cocina y casa|eggbeater|Whisk
+kitchen tongs|pinzas de cocina|pinzas de cocina|Cocina y casa|tongs|
+rolling pin|rodillo de cocina|rodillos de cocina|Cocina y casa|rolling_pin|
+grater|rallador|ralladores|Cocina y casa|grater|
+peeler|pelador|peladores|Cocina y casa|peeler_(tool_for_fruit_and_vegetables)|
+strainer|colador|coladores|Cocina y casa|strainer,colander|
+funnel|embudo|embudos|Cocina y casa|funnel|
+can opener|abrelatas|abrelatas|Cocina y casa|can_opener|Can opener
+corkscrew|sacacorchos|sacacorchos|Cocina y casa|corkscrew,bottle_opener|Bottle opener
+pizza cutter|cortapizzas|cortapizzas|Cocina y casa||Pizza cutter
+measuring cup|vaso medidor|vasos medidores|Cocina y casa|measuring_cup|Measuring cup,Beaker
+chopping board|tabla de cortar|tablas de cortar|Cocina y casa|chopping_board|Cutting board
+salt shaker|salero|saleros|Cocina y casa|saltshaker,shaker|Salt and pepper shakers
+pepper mill|molinillo de pimienta|molinillos de pimienta|Cocina y casa|pepper_mill|
+sugar bowl|azucarero|azucareros|Cocina y casa|sugar_bowl|
+spice rack|especiero|especieros|Cocina y casa|spice_rack|Spice rack
+wok|wok|woks|Cocina y casa|wok|Wok
+pressure cooker|olla a presión|ollas a presión|Cocina y casa||Pressure cooker
+slow cooker|olla eléctrica|ollas eléctricas|Cocina y casa|crock_pot|Slow cooker
+air fryer|freidora de aire|freidoras de aire|Cocina y casa||
+waffle iron|gofrera|gofreras|Cocina y casa|waffle_iron|Waffle iron
+stand mixer|amasadora|amasadoras|Cocina y casa|mixer_(kitchen_tool)|Mixer
+food processor|robot de cocina|robots de cocina|Cocina y casa|food_processor|Food processor
+juicer|exprimidor|exprimidores|Cocina y casa|reamer_(juicer)|
+kitchen scale|báscula|básculas|Cocina y casa|scale_(measuring_instrument)|Scale
+timer|temporizador|temporizadores|Cocina y casa|timer|
+stove|cocina|cocinas|Cocina y casa|stove|Gas stove
+range hood|campana extractora|campanas extractoras|Cocina y casa|fume_hood|
+dishwasher|lavavajillas|lavavajillas|Cocina y casa|dishwasher|Dishwasher
+water dispenser|dispensador de agua|dispensadores de agua|Cocina y casa|water_cooler|
+wine rack|botellero|botelleros|Cocina y casa||Wine rack
+ice bucket|cubitera|cubiteras|Cocina y casa|wine_bucket|
+oven mitt|manopla de horno|manoplas de horno|Cocina y casa|potholder|
+apron|delantal|delantales|Cocina y casa|apron|
+napkin|servilleta|servilletas|Cocina y casa|napkin|
+place mat|mantel individual|manteles individuales|Cocina y casa|place_mat|
+coaster|posavasos|posavasos|Cocina y casa|coaster|
+aluminum foil roll|papel de aluminio|rollos de papel de aluminio|Cocina y casa|tinfoil|
+paper towel roll|papel de cocina|rollos de papel de cocina|Cocina y casa|paper_towel|Paper towel
+bottle cap|tapón|tapones|Cocina y casa|bottle_cap,cork_(bottle_plug)|
+lunch box|fiambrera|fiambreras|Cocina y casa||
+canister|bote|botes|Cocina y casa|canister|
+faucet|grifo|grifos|Cocina y casa|faucet,water_faucet|Tap
+bathtub|bañera|bañeras|Baño e higiene|bathtub|Bathtub,Jacuzzi
+shower head|ducha|duchas|Baño e higiene|shower_head|Shower
+bidet|bidé|bidés|Baño e higiene||Bidet
+urinal|urinario|urinarios|Baño e higiene|urinal|
+toilet paper|rollo de papel higiénico|rollos de papel higiénico|Baño e higiene|toilet_tissue|Toilet paper
+tissue box|caja de pañuelos|cajas de pañuelos|Baño e higiene|tissue_paper|Facial tissue holder
+towel rack|toallero|toalleros|Baño e higiene|towel_rack|
+soap bar|jabón|jabones|Baño e higiene|soap|
+soap dispenser|dispensador de jabón|dispensadores de jabón|Baño e higiene|dispenser|Soap dispenser
+hand dryer|secamanos|secamanos|Baño e higiene||Hand dryer
+shampoo bottle|champú|botes de champú|Baño e higiene|shampoo|
+toothbrush|cepillo de dientes|cepillos de dientes|Baño e higiene|toothbrush|Toothbrush
+toothpaste|pasta de dientes|pastas de dientes|Baño e higiene|toothpaste|
+hairbrush|cepillo de pelo|cepillos de pelo|Baño e higiene|hairbrush|
+hair comb|peine|peines|Baño e higiene||
+hair dryer|secador de pelo|secadores de pelo|Baño e higiene|hair_dryer|Hair dryer
+razor|maquinilla de afeitar|maquinillas de afeitar|Baño e higiene|shaver_(electric),razorblade|
+perfume bottle|perfume|perfumes|Baño e higiene|perfume|Perfume
+lipstick|pintalabios|pintalabios|Baño e higiene|lip_balm|Lipstick
+nail polish|esmalte de uñas|esmaltes de uñas|Baño e higiene||
+spray bottle|pulverizador|pulverizadores|Baño e higiene|atomizer|
+aerosol spray can|aerosol|aerosoles|Baño e higiene|aerosol_can|Hair spray,Cooking spray
+diaper|pañal|pañales|Baño e higiene|diaper|Diaper
+sponge|esponja|esponjas|Baño e higiene|sponge|
+scrubbing brush|cepillo de limpieza|cepillos de limpieza|Baño e higiene|scrubbing_brush|
+broom|escoba|escobas|Baño e higiene|broom|
+mop|fregona|fregonas|Baño e higiene|mop|
+dustpan|recogedor|recogedores|Baño e higiene|dustpan|
+detergent bottle|detergente|detergentes|Baño e higiene|cleansing_agent,detergent,dishwasher_detergent|
+ironing board|tabla de planchar|tablas de planchar|Baño e higiene|ironing_board|
+clothespin|pinza de la ropa|pinzas de la ropa|Baño e higiene|clothespin|
+laundry basket|cesto de la ropa|cestos de la ropa|Baño e higiene|hamper|
+weighing scale|báscula de baño|básculas de baño|Baño e higiene||
+medicine bottle|medicamento|medicamentos|Salud|medicine|
+syringe|jeringuilla|jeringuillas|Salud|syringe|Syringe
+thermometer|termómetro|termómetros|Salud|thermometer|
+stethoscope|fonendoscopio|fonendoscopios|Salud||Stethoscope
+bandage|venda|vendas|Salud|bandage,Band_Aid|Band-aid
+first aid kit|botiquín|botiquines|Salud|first-aid_kit|
+wheelchair|silla de ruedas|sillas de ruedas|Salud|wheelchair|Wheelchair
+crutch|muleta|muletas|Salud|crutch|Crutch
+walking cane|bastón|bastones|Salud|walking_cane,walking_stick|
+stretcher|camilla|camillas|Salud||Stretcher
+face mask|mascarilla|mascarillas|Salud||
+microscope|microscopio|microscopios|Salud|microscope|
+plastic bag|bolsa de plástico|bolsas de plástico|Almacén y taller|plastic_bag,grocery_bag|Plastic bag
+paper bag|bolsa de papel|bolsas de papel|Almacén y taller|shopping_bag|
+sack|saco|sacos|Almacén y taller||
+storage tank|depósito|depósitos|Almacén y taller|tank_(storage_vessel)|
+gas cylinder|bombona|bombonas|Almacén y taller||
+jerry can|garrafa|garrafas|Almacén y taller|water_jug|
+cooler box|nevera portátil|neveras portátiles|Almacén y taller|cooler_(for_food)|
+shopping cart|carro de la compra|carros de la compra|Almacén y taller|shopping_cart|
+hand truck|carro de carga|carros de carga|Almacén y taller|handcart,cart|Cart
+forklift|carretilla elevadora|carretillas elevadoras|Almacén y taller|forklift|
+step stool|escalón|escalones|Almacén y taller|step_stool|
+rope|cuerda|cuerdas|Almacén y taller||
+chain|cadena|cadenas|Almacén y taller||
+pipe|tubería|tuberías|Almacén y taller|pipe|
+padlock|candado|candados|Almacén y taller|padlock,combination_lock|
+key|llave|llaves|Almacén y taller|key|
+saw|sierra|sierras|Almacén y taller|handsaw|
+chainsaw|motosierra|motosierras|Almacén y taller||Chainsaw
+axe|hacha|hachas|Almacén y taller|ax|Axe
+pliers|alicate|alicates|Almacén y taller|pliers|
+chisel|formón|formones|Almacén y taller||Chisel
+ratchet|carraca|carracas|Almacén y taller||Ratchet (Device)
+angle grinder|amoladora|amoladoras|Almacén y taller||Grinder
+paint roller|rodillo de pintura|rodillos de pintura|Almacén y taller||
+paint can|bote de pintura|botes de pintura|Almacén y taller||
+tape measure|cinta métrica|cintas métricas|Almacén y taller|tape_measure|
+spirit level|nivel|niveles|Almacén y taller||
+screw|tornillo|tornillos|Almacén y taller||
+nail|clavo|clavos|Almacén y taller||Nail (Construction)
+hex nut|tuerca|tuercas|Almacén y taller||
+crowbar|palanca|palancas|Almacén y taller|crowbar|
+utility knife|cúter|cúteres|Almacén y taller||
+pocket knife|navaja|navajas|Almacén y taller|pocketknife|
+flashlight|linterna|linternas|Almacén y taller|flashlight|Flashlight
+binoculars|prismáticos|prismáticos|Almacén y taller|binoculars|Binoculars
+magnifying glass|lupa|lupas|Almacén y taller||
+sewing machine|máquina de coser|máquinas de coser|Almacén y taller|sewing_machine|Sewing machine
+thread spool|carrete de hilo|carretes de hilo|Almacén y taller|bobbin,thread|
+generator|generador|generadores|Almacén y taller|generator|
+solar panel|placa solar|placas solares|Almacén y taller|solar_array|
+traffic cone|cono|conos|Almacén y taller|cone|
+tarp|lona|lonas|Almacén y taller|tarp|
+brick|ladrillo|ladrillos|Almacén y taller||
+matchbox|caja de cerillas|cajas de cerillas|Almacén y taller|matchbox|
+lighter|mechero|mecheros|Almacén y taller|igniter|
+ashtray|cenicero|ceniceros|Almacén y taller|ashtray|
+cigarette|cigarrillo|cigarrillos|Almacén y taller|cigarette|
+truck|camión|camiones|Vehículos y calle|truck,trailer_truck,garbage_truck,tow_truck,fire_engine|Truck
+pickup truck|camioneta|camionetas|Vehículos y calle|pickup_truck|
+van|furgoneta|furgonetas|Vehículos y calle|camper_(vehicle)|Van
+bus|autobús|autobuses|Vehículos y calle|bus_(vehicle),school_bus|Bus
+ambulance|ambulancia|ambulancias|Vehículos y calle|ambulance|Ambulance
+train|tren|trenes|Vehículos y calle|train_(railroad_vehicle),bullet_train,railcar_(part_of_a_train),passenger_car_(part_of_a_train),freight_car|Train
+airplane|avión|aviones|Vehículos y calle|airplane,jet_plane,fighter_jet,seaplane|Fixed-wing aircraft
+helicopter|helicóptero|helicópteros|Vehículos y calle|helicopter|Helicopter
+boat|barco|barcos|Vehículos y calle|boat,cruise_ship,yacht,ferry,cargo_ship,passenger_ship,river_boat,houseboat|Boat,Barge
+canoe|canoa|canoas|Vehículos y calle|canoe,kayak,dinghy|Canoe
+jet ski|moto de agua|motos de agua|Vehículos y calle|water_scooter|Jet ski
+snowmobile|moto de nieve|motos de nieve|Vehículos y calle|snowmobile|Snowmobile
+tractor|tractor|tractores|Vehículos y calle|tractor_(farm_equipment)|
+excavator|excavadora|excavadoras|Vehículos y calle|power_shovel,bulldozer|
+motor scooter|escúter|escúteres|Vehículos y calle|motor_scooter|
+kick scooter|patinete|patinetes|Vehículos y calle||
+tricycle|triciclo|triciclos|Vehículos y calle|tricycle|
+golf cart|coche de golf|coches de golf|Vehículos y calle|golfcart|Golf cart
+baby stroller|cochecito de bebé|cochecitos de bebé|Vehículos y calle|baby_buggy|
+horse carriage|carruaje|carruajes|Vehículos y calle|horse_carriage,horse_buggy,wagon|
+trailer|remolque|remolques|Vehículos y calle||
+wheel|rueda|ruedas|Vehículos y calle|wheel,wagon_wheel|Wheel,Bicycle wheel
+license plate|matrícula|matrículas|Vehículos y calle|license_plate|Vehicle registration plate
+steering wheel|volante|volantes|Vehículos y calle|steering_wheel|
+traffic light|semáforo|semáforos|Vehículos y calle|traffic_light|Traffic light
+stop sign|señal de stop|señales de stop|Vehículos y calle|stop_sign|Stop sign
+traffic sign|señal de tráfico|señales de tráfico|Vehículos y calle|street_sign|Traffic sign
+street light|farola|farolas|Vehículos y calle|streetlight,lamppost|Street light
+billboard|valla publicitaria|vallas publicitarias|Vehículos y calle|billboard|Billboard
+fire hydrant|boca de incendios|bocas de incendios|Vehículos y calle|fireplug|Fire hydrant
+parking meter|parquímetro|parquímetros|Vehículos y calle|parking_meter|Parking meter
+mailbox|buzón|buzones|Vehículos y calle|mailbox_(at_home),postbox_(public)|
+dumpster|contenedor de basura|contenedores de basura|Vehículos y calle|dumpster|
+shipping container|contenedor de carga|contenedores de carga|Vehículos y calle||
+manhole cover|tapa de alcantarilla|tapas de alcantarilla|Vehículos y calle|manhole|
+vending machine|máquina expendedora|máquinas expendedoras|Vehículos y calle|vending_machine|
+telephone booth|cabina telefónica|cabinas telefónicas|Vehículos y calle|telephone_booth|
+awning|toldo|toldos|Vehículos y calle|awning|
+buoy|boya|boyas|Vehículos y calle|buoy|
+house|casa|casas|Vehículos y calle||House
+security camera|cámara de vigilancia|cámaras de vigilancia|Vehículos y calle||
+trousers|pantalón|pantalones|Ropa y objetos personales|trousers,jean,sweat_pants|Trousers,Jeans
+shorts|pantalón corto|pantalones cortos|Ropa y objetos personales|short_pants|Shorts
+dress|vestido|vestidos|Ropa y objetos personales|dress,bridal_gown|Dress
+skirt|falda|faldas|Ropa y objetos personales|skirt|Skirt,Miniskirt
+sweater|jersey|jerséis|Ropa y objetos personales|sweater,sweatshirt,cardigan|
+t-shirt|camiseta|camisetas|Ropa y objetos personales|jersey,tank_top_(clothing)|
+vest|chaleco|chalecos|Ropa y objetos personales|vest|
+suit|traje|trajes|Ropa y objetos personales|suit_(clothing),dress_suit|Suit
+pajamas|pijama|pijamas|Ropa y objetos personales|pajamas,nightshirt|
+bathrobe|albornoz|albornoces|Ropa y objetos personales|bathrobe,robe|
+swimsuit|bañador|bañadores|Ropa y objetos personales|swimsuit|Swimwear
+bra|sujetador|sujetadores|Ropa y objetos personales|brassiere|Brassiere
+underwear|ropa interior|ropa interior|Ropa y objetos personales|underwear,underdrawers|
+sock|calcetín|calcetines|Ropa y objetos personales|sock|Sock
+high heels|zapato de tacón|zapatos de tacón|Ropa y objetos personales||High heels
+slipper|zapatilla de casa|zapatillas de casa|Ropa y objetos personales|slipper_(footwear)|
+flip-flops|chancla|chanclas|Ropa y objetos personales|flip-flop_(sandal)|
+glove|guante|guantes|Ropa y objetos personales|glove,mitten|Glove
+scarf|bufanda|bufandas|Ropa y objetos personales|scarf,bandanna|Scarf
+necktie|corbata|corbatas|Ropa y objetos personales|necktie|Tie
+bow tie|pajarita|pajaritas|Ropa y objetos personales|bow-tie|
+belt|cinturón|cinturones|Ropa y objetos personales|belt|Belt
+wallet|cartera|carteras|Ropa y objetos personales|wallet|
+briefcase|maletín|maletines|Ropa y objetos personales|briefcase|Briefcase
+duffel bag|bolsa de deporte|bolsas de deporte|Ropa y objetos personales|duffel_bag|
+earring|pendiente|pendientes|Ropa y objetos personales|earring|Earring
+necklace|collar|collares|Ropa y objetos personales|necklace,choker|Necklace
+bracelet|pulsera|pulseras|Ropa y objetos personales|bracelet,wristband|
+ring|anillo|anillos|Ropa y objetos personales|ring,wedding_ring|
+crown|corona|coronas|Ropa y objetos personales|crown,tiara|Crown,Tiara
+wig|peluca|pelucas|Ropa y objetos personales|wig|
+coin|moneda|monedas|Ropa y objetos personales|coin,penny_(coin)|Coin
+banknote|billete|billetes|Ropa y objetos personales|money,dollar|
+passport|pasaporte|pasaportes|Ropa y objetos personales|passport|
+pacifier|chupete|chupetes|Ropa y objetos personales|pacifier|
+bib|babero|baberos|Ropa y objetos personales|bib|
+baby bottle|biberón|biberones|Ropa y objetos personales||
+apple|manzana|manzanas|Alimentos|apple|Apple
+orange|naranja|naranjas|Alimentos|orange_(fruit),mandarin_orange,clementine|Orange (fruit)
+banana|plátano|plátanos|Alimentos|banana|Banana
+lemon|limón|limones|Alimentos|lemon|Lemon (plant)
+lime|lima|limas|Alimentos|lime|
+pear|pera|peras|Alimentos|pear|Pear
+peach|melocotón|melocotones|Alimentos|peach,apricot|Peach
+strawberry|fresa|fresas|Alimentos|strawberry|Strawberry
+raspberry|frambuesa|frambuesas|Alimentos|raspberry|
+blueberry|arándano|arándanos|Alimentos|blueberry|
+cherry|cereza|cerezas|Alimentos|cherry|
+grape|racimo de uvas|racimos de uvas|Alimentos|grape|Grape
+watermelon|sandía|sandías|Alimentos|watermelon|Watermelon
+melon|melón|melones|Alimentos|melon,cantaloup|Cantaloupe,Winter melon
+pineapple|piña|piñas|Alimentos|pineapple|Pineapple
+mango|mango|mangos|Alimentos||Mango
+kiwi fruit|kiwi|kiwis|Alimentos|kiwi_fruit|
+coconut|coco|cocos|Alimentos|coconut|Coconut
+pomegranate|granada|granadas|Alimentos||Pomegranate
+grapefruit|pomelo|pomelos|Alimentos||Grapefruit
+fig|higo|higos|Alimentos|fig_(fruit)|Common fig
+avocado|aguacate|aguacates|Alimentos|avocado|
+tomato|tomate|tomates|Alimentos|tomato|Tomato
+potato|patata|patatas|Alimentos|potato,sweet_potato|Potato
+onion|cebolla|cebollas|Alimentos|onion|
+garlic|ajo|ajos|Alimentos|garlic|
+carrot|zanahoria|zanahorias|Alimentos|carrot|Carrot
+broccoli|brócoli|brócolis|Alimentos|broccoli|Broccoli
+cauliflower|coliflor|coliflores|Alimentos|cauliflower|
+cabbage|repollo|repollos|Alimentos||Cabbage
+lettuce|lechuga|lechugas|Alimentos|lettuce|
+cucumber|pepino|pepinos|Alimentos|cucumber|Cucumber
+zucchini|calabacín|calabacines|Alimentos|zucchini|Zucchini
+eggplant|berenjena|berenjenas|Alimentos|eggplant|
+bell pepper|pimiento|pimientos|Alimentos|bell_pepper|Bell pepper
+pumpkin|calabaza|calabazas|Alimentos|pumpkin,gourd|Pumpkin
+corn|mazorca de maíz|mazorcas de maíz|Alimentos|edible_corn|
+asparagus|espárrago|espárragos|Alimentos|asparagus|Garden Asparagus
+artichoke|alcachofa|alcachofas|Alimentos|artichoke|Artichoke
+radish|rábano|rábanos|Alimentos|radish|Radish
+mushroom|seta|setas|Alimentos|mushroom|Mushroom
+nut|fruto seco|frutos secos|Alimentos|nut,almond|
+bread|pan|panes|Alimentos|bread,bun,toast_(food),baguet|Bread
+croissant|cruasán|cruasanes|Alimentos|crescent_roll|Croissant
+bagel|rosquilla de pan|rosquillas de pan|Alimentos|bagel|Bagel
+pretzel|lazo salado|lazos salados|Alimentos|pretzel|Pretzel
+doughnut|dónut|dónuts|Alimentos|doughnut|Doughnut
+cookie|galleta|galletas|Alimentos|cookie,cracker|Cookie
+cake|tarta|tartas|Alimentos|cake,birthday_cake,wedding_cake,chocolate_cake|Cake
+cupcake|magdalena|magdalenas|Alimentos|cupcake,muffin|Muffin
+pie|empanada|empanadas|Alimentos|pie,quiche|Tart
+pastry|bollo|bollos|Alimentos|pastry,eclair|Pastry
+pancake|tortita|tortitas|Alimentos|pancake|Pancake
+waffle|gofre|gofres|Alimentos|waffle|Waffle
+ice cream|helado|helados|Alimentos|icecream,popsicle|Ice cream
+candy|caramelo|caramelos|Alimentos|lollipop,candy_cane,mint_candy|Candy
+chocolate bar|chocolatina|chocolatinas|Alimentos|chocolate_bar,candy_bar|
+pizza|pizza|pizzas|Alimentos|pizza|Pizza
+sandwich|bocadillo|bocadillos|Alimentos|sandwich|Sandwich,Submarine sandwich
+hamburger|hamburguesa|hamburguesas|Alimentos|hamburger|Hamburger
+hot dog|perrito caliente|perritos calientes|Alimentos||Hot dog
+french fries|patatas fritas|raciones de patatas fritas|Alimentos||French fries
+taco|taco|tacos|Alimentos|taco,burrito|Taco,Burrito
+sushi|pieza de sushi|piezas de sushi|Alimentos|sushi|Sushi
+pasta|plato de pasta|platos de pasta|Alimentos||Pasta
+salad|ensalada|ensaladas|Alimentos|salad|Salad
+soup|sopa|sopas|Alimentos|soup,stew|
+egg|huevo|huevos|Alimentos|egg,boiled_egg|Egg
+cheese|queso|quesos|Alimentos||Cheese
+sausage|salchicha|salchichas|Alimentos|sausage|
+steak|filete|filetes|Alimentos|steak_(food),beef_(food)|
+ham|jamón|jamones|Alimentos|ham|
+shrimp|gamba|gambas|Alimentos|prawn|Shrimp
+lobster|langosta|langostas|Alimentos|crawfish|Lobster
+oyster|ostra|ostras|Alimentos||Oyster
+popcorn|palomitas|raciones de palomitas|Alimentos||Popcorn
+milk carton|cartón de leche|cartones de leche|Alimentos|milk|
+juice carton|zumo|zumos|Alimentos|orange_juice,fruit_juice|Juice
+yogurt|yogur|yogures|Alimentos|yogurt|
+food packet|paquete de comida|paquetes de comida|Alimentos|packet|
+egg carton|huevera|hueveras|Alimentos||
+cocktail|cóctel|cócteles|Alimentos||Cocktail
+coffee beans bag|paquete de café|paquetes de café|Alimentos||
+handgun|pistola|pistolas|Otros objetos|gun,pistol|Handgun
+rifle|rifle|rifles|Otros objetos|rifle|Rifle,Shotgun
+sword|espada|espadas|Otros objetos|sword,dagger|Sword,Dagger
+shield|escudo|escudos|Otros objetos|shield|
+crucifix|crucifijo|crucifijos|Otros objetos|crucifix|
+gravestone|lápida|lápidas|Otros objetos|gravestone|
+handcuffs|esposas|esposas|Otros objetos|handcuff|
+snowman|muñeco de nieve|muñecos de nieve|Otros objetos|snowman|Snowman
+banner|pancarta|pancartas|Otros objetos|banner,pennant|
+sign|letrero|letreros|Otros objetos|signboard|

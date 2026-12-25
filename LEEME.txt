@@ -1,4 +1,4 @@
-INVENTARIO CON FOTO 1.2.0
+INVENTARIO CON FOTO 1.3.0
 Aplicación creada por Jose Ferreirós Ferro
 
 ABRIRLA EN EL ORDENADOR
@@ -11,7 +11,7 @@ USARLA EN EL MÓVIL
   Solo se publica el programa. Las fotos y el inventario se quedan en cada dispositivo.
 
 APLICACIÓN ANDROID (.apk)
-  Copia inventario-con-foto-1.2.0.apk al móvil, ábrelo y permite «orígenes desconocidos».
+  Copia inventario-con-foto-1.3.0.apk al móvil, ábrelo y permite «orígenes desconocidos».
   Lleva todo dentro y no tiene permiso de internet. Sus datos son independientes de los de la web:
   para pasarlos, usa Ajustes > Guardar copia y Recuperar copia.
   Para construirla: android/construir.py. La clave de firma está fuera de esta carpeta, en CLAVES-ANDROID.
@@ -19,8 +19,8 @@ APLICACIÓN ANDROID (.apk)
 CARPETAS
   android        Código de la aplicación Android
   app            La aplicación completa
-  herramientas   Vocabulario (clases.txt) y programas para exportar y medir el modelo.
-                 Orden: exportar_modelo.py, reducir_modelo.py, medir_modelo.py
+  herramientas   Vocabulario (clases.txt) y programas para preparar y medir el modelo.
+                 Los de entrenar y convertir están en entrenamiento
   servidor.py    Servidor local, solo accesible desde este ordenador
 
 Licencia: GNU AGPL-3.0 (ver LICENSE y app/LICENCIAS.txt)

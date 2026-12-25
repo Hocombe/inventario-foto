@@ -766,5 +766,3311 @@
 "uno": "reloj de pulsera",
 "varios": "relojes de pulsera",
 "grupo": "Ropa y objetos personales"
+},
+{
+"en": "person",
+"uno": "persona",
+"varios": "personas",
+"grupo": "Personas y animales"
+},
+{
+"en": "dog",
+"uno": "perro",
+"varios": "perros",
+"grupo": "Personas y animales"
+},
+{
+"en": "cat",
+"uno": "gato",
+"varios": "gatos",
+"grupo": "Personas y animales"
+},
+{
+"en": "bird",
+"uno": "pájaro",
+"varios": "pájaros",
+"grupo": "Personas y animales"
+},
+{
+"en": "horse",
+"uno": "caballo",
+"varios": "caballos",
+"grupo": "Personas y animales"
+},
+{
+"en": "cow",
+"uno": "vaca",
+"varios": "vacas",
+"grupo": "Personas y animales"
+},
+{
+"en": "sheep",
+"uno": "oveja",
+"varios": "ovejas",
+"grupo": "Personas y animales"
+},
+{
+"en": "goat",
+"uno": "cabra",
+"varios": "cabras",
+"grupo": "Personas y animales"
+},
+{
+"en": "pig",
+"uno": "cerdo",
+"varios": "cerdos",
+"grupo": "Personas y animales"
+},
+{
+"en": "chicken",
+"uno": "gallina",
+"varios": "gallinas",
+"grupo": "Personas y animales"
+},
+{
+"en": "duck",
+"uno": "pato",
+"varios": "patos",
+"grupo": "Personas y animales"
+},
+{
+"en": "goose",
+"uno": "ganso",
+"varios": "gansos",
+"grupo": "Personas y animales"
+},
+{
+"en": "rabbit",
+"uno": "conejo",
+"varios": "conejos",
+"grupo": "Personas y animales"
+},
+{
+"en": "elephant",
+"uno": "elefante",
+"varios": "elefantes",
+"grupo": "Personas y animales"
+},
+{
+"en": "giraffe",
+"uno": "jirafa",
+"varios": "jirafas",
+"grupo": "Personas y animales"
+},
+{
+"en": "zebra",
+"uno": "cebra",
+"varios": "cebras",
+"grupo": "Personas y animales"
+},
+{
+"en": "bear",
+"uno": "oso",
+"varios": "osos",
+"grupo": "Personas y animales"
+},
+{
+"en": "panda",
+"uno": "oso panda",
+"varios": "osos panda",
+"grupo": "Personas y animales"
+},
+{
+"en": "monkey",
+"uno": "mono",
+"varios": "monos",
+"grupo": "Personas y animales"
+},
+{
+"en": "lion",
+"uno": "león",
+"varios": "leones",
+"grupo": "Personas y animales"
+},
+{
+"en": "tiger",
+"uno": "tigre",
+"varios": "tigres",
+"grupo": "Personas y animales"
+},
+{
+"en": "deer",
+"uno": "ciervo",
+"varios": "ciervos",
+"grupo": "Personas y animales"
+},
+{
+"en": "donkey",
+"uno": "burro",
+"varios": "burros",
+"grupo": "Personas y animales"
+},
+{
+"en": "camel",
+"uno": "camello",
+"varios": "camellos",
+"grupo": "Personas y animales"
+},
+{
+"en": "fish",
+"uno": "pez",
+"varios": "peces",
+"grupo": "Personas y animales"
+},
+{
+"en": "shark",
+"uno": "tiburón",
+"varios": "tiburones",
+"grupo": "Personas y animales"
+},
+{
+"en": "dolphin",
+"uno": "delfín",
+"varios": "delfines",
+"grupo": "Personas y animales"
+},
+{
+"en": "turtle",
+"uno": "tortuga",
+"varios": "tortugas",
+"grupo": "Personas y animales"
+},
+{
+"en": "frog",
+"uno": "rana",
+"varios": "ranas",
+"grupo": "Personas y animales"
+},
+{
+"en": "snake",
+"uno": "serpiente",
+"varios": "serpientes",
+"grupo": "Personas y animales"
+},
+{
+"en": "lizard",
+"uno": "lagarto",
+"varios": "lagartos",
+"grupo": "Personas y animales"
+},
+{
+"en": "crocodile",
+"uno": "cocodrilo",
+"varios": "cocodrilos",
+"grupo": "Personas y animales"
+},
+{
+"en": "butterfly",
+"uno": "mariposa",
+"varios": "mariposas",
+"grupo": "Personas y animales"
+},
+{
+"en": "bee",
+"uno": "abeja",
+"varios": "abejas",
+"grupo": "Personas y animales"
+},
+{
+"en": "spider",
+"uno": "araña",
+"varios": "arañas",
+"grupo": "Personas y animales"
+},
+{
+"en": "beetle",
+"uno": "escarabajo",
+"varios": "escarabajos",
+"grupo": "Personas y animales"
+},
+{
+"en": "ladybug",
+"uno": "mariquita",
+"varios": "mariquitas",
+"grupo": "Personas y animales"
+},
+{
+"en": "snail",
+"uno": "caracol",
+"varios": "caracoles",
+"grupo": "Personas y animales"
+},
+{
+"en": "crab",
+"uno": "cangrejo",
+"varios": "cangrejos",
+"grupo": "Personas y animales"
+},
+{
+"en": "starfish",
+"uno": "estrella de mar",
+"varios": "estrellas de mar",
+"grupo": "Personas y animales"
+},
+{
+"en": "seashell",
+"uno": "concha",
+"varios": "conchas",
+"grupo": "Personas y animales"
+},
+{
+"en": "squirrel",
+"uno": "ardilla",
+"varios": "ardillas",
+"grupo": "Personas y animales"
+},
+{
+"en": "hamster",
+"uno": "hámster",
+"varios": "hámsteres",
+"grupo": "Personas y animales"
+},
+{
+"en": "mouse animal",
+"uno": "ratón (animal)",
+"varios": "ratones (animal)",
+"grupo": "Personas y animales"
+},
+{
+"en": "hedgehog",
+"uno": "erizo",
+"varios": "erizos",
+"grupo": "Personas y animales"
+},
+{
+"en": "fox",
+"uno": "zorro",
+"varios": "zorros",
+"grupo": "Personas y animales"
+},
+{
+"en": "owl",
+"uno": "búho",
+"varios": "búhos",
+"grupo": "Personas y animales"
+},
+{
+"en": "eagle",
+"uno": "águila",
+"varios": "águilas",
+"grupo": "Personas y animales"
+},
+{
+"en": "parrot",
+"uno": "loro",
+"varios": "loros",
+"grupo": "Personas y animales"
+},
+{
+"en": "penguin",
+"uno": "pingüino",
+"varios": "pingüinos",
+"grupo": "Personas y animales"
+},
+{
+"en": "swan",
+"uno": "cisne",
+"varios": "cisnes",
+"grupo": "Personas y animales"
+},
+{
+"en": "ostrich",
+"uno": "avestruz",
+"varios": "avestruces",
+"grupo": "Personas y animales"
+},
+{
+"en": "flamingo",
+"uno": "flamenco",
+"varios": "flamencos",
+"grupo": "Personas y animales"
+},
+{
+"en": "pelican",
+"uno": "pelícano",
+"varios": "pelícanos",
+"grupo": "Personas y animales"
+},
+{
+"en": "rhinoceros",
+"uno": "rinoceronte",
+"varios": "rinocerontes",
+"grupo": "Personas y animales"
+},
+{
+"en": "hippopotamus",
+"uno": "hipopótamo",
+"varios": "hipopótamos",
+"grupo": "Personas y animales"
+},
+{
+"en": "kangaroo",
+"uno": "canguro",
+"varios": "canguros",
+"grupo": "Personas y animales"
+},
+{
+"en": "seal animal",
+"uno": "foca",
+"varios": "focas",
+"grupo": "Personas y animales"
+},
+{
+"en": "whale",
+"uno": "ballena",
+"varios": "ballenas",
+"grupo": "Personas y animales"
+},
+{
+"en": "flower bouquet",
+"uno": "ramo de flores",
+"varios": "ramos de flores",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "flower",
+"uno": "flor",
+"varios": "flores",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "flowerpot",
+"uno": "maceta",
+"varios": "macetas",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "wreath",
+"uno": "corona de flores",
+"varios": "coronas de flores",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "christmas tree",
+"uno": "árbol de Navidad",
+"varios": "árboles de Navidad",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "palm tree",
+"uno": "palmera",
+"varios": "palmeras",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "tree",
+"uno": "árbol",
+"varios": "árboles",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "pine cone",
+"uno": "piña de pino",
+"varios": "piñas de pino",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "log",
+"uno": "tronco",
+"varios": "troncos",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "watering can",
+"uno": "regadera",
+"varios": "regaderas",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "garden hose",
+"uno": "manguera",
+"varios": "mangueras",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "lawn mower",
+"uno": "cortacésped",
+"varios": "cortacéspedes",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "wheelbarrow",
+"uno": "carretilla",
+"varios": "carretillas",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "rake",
+"uno": "rastrillo",
+"varios": "rastrillos",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "shovel",
+"uno": "pala",
+"varios": "palas",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "pruning shears",
+"uno": "tijeras de podar",
+"varios": "tijeras de podar",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "birdcage",
+"uno": "jaula",
+"varios": "jaulas",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "birdhouse",
+"uno": "casita de pájaros",
+"varios": "casitas de pájaros",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "fountain",
+"uno": "fuente",
+"varios": "fuentes",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "parasol",
+"uno": "sombrilla",
+"varios": "sombrillas",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "barbecue grill",
+"uno": "barbacoa",
+"varios": "barbacoas",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "hammock",
+"uno": "hamaca",
+"varios": "hamacas",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "tent",
+"uno": "tienda de campaña",
+"varios": "tiendas de campaña",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "aquarium",
+"uno": "acuario",
+"varios": "acuarios",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "dog bed",
+"uno": "cama de mascota",
+"varios": "camas de mascota",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "dog collar",
+"uno": "collar de perro",
+"varios": "collares de perro",
+"grupo": "Plantas y jardín"
+},
+{
+"en": "rocking chair",
+"uno": "mecedora",
+"varios": "mecedoras",
+"grupo": "Mobiliario"
+},
+{
+"en": "high chair",
+"uno": "trona",
+"varios": "tronas",
+"grupo": "Mobiliario"
+},
+{
+"en": "crib",
+"uno": "cuna",
+"varios": "cunas",
+"grupo": "Mobiliario"
+},
+{
+"en": "ottoman",
+"uno": "puf",
+"varios": "pufs",
+"grupo": "Mobiliario"
+},
+{
+"en": "chest of drawers",
+"uno": "cómoda",
+"varios": "cómodas",
+"grupo": "Mobiliario"
+},
+{
+"en": "shelf",
+"uno": "estante",
+"varios": "estantes",
+"grupo": "Mobiliario"
+},
+{
+"en": "locker",
+"uno": "taquilla",
+"varios": "taquillas",
+"grupo": "Mobiliario"
+},
+{
+"en": "mattress",
+"uno": "colchón",
+"varios": "colchones",
+"grupo": "Mobiliario"
+},
+{
+"en": "headboard",
+"uno": "cabecero",
+"varios": "cabeceros",
+"grupo": "Mobiliario"
+},
+{
+"en": "window",
+"uno": "ventana",
+"varios": "ventanas",
+"grupo": "Mobiliario"
+},
+{
+"en": "door",
+"uno": "puerta",
+"varios": "puertas",
+"grupo": "Mobiliario"
+},
+{
+"en": "window blind",
+"uno": "persiana",
+"varios": "persianas",
+"grupo": "Mobiliario"
+},
+{
+"en": "stairs",
+"uno": "escaleras",
+"varios": "escaleras",
+"grupo": "Mobiliario"
+},
+{
+"en": "fireplace",
+"uno": "chimenea",
+"varios": "chimeneas",
+"grupo": "Mobiliario"
+},
+{
+"en": "chandelier",
+"uno": "lámpara de araña",
+"varios": "lámparas de araña",
+"grupo": "Mobiliario"
+},
+{
+"en": "light bulb",
+"uno": "bombilla",
+"varios": "bombillas",
+"grupo": "Mobiliario"
+},
+{
+"en": "lantern",
+"uno": "farol",
+"varios": "faroles",
+"grupo": "Mobiliario"
+},
+{
+"en": "candlestick",
+"uno": "candelabro",
+"varios": "candelabros",
+"grupo": "Mobiliario"
+},
+{
+"en": "poster",
+"uno": "póster",
+"varios": "pósteres",
+"grupo": "Mobiliario"
+},
+{
+"en": "bulletin board",
+"uno": "tablón de anuncios",
+"varios": "tablones de anuncios",
+"grupo": "Mobiliario"
+},
+{
+"en": "sculpture",
+"uno": "escultura",
+"varios": "esculturas",
+"grupo": "Mobiliario"
+},
+{
+"en": "figurine",
+"uno": "figurita",
+"varios": "figuritas",
+"grupo": "Mobiliario"
+},
+{
+"en": "globe",
+"uno": "globo terráqueo",
+"varios": "globos terráqueos",
+"grupo": "Mobiliario"
+},
+{
+"en": "easel",
+"uno": "caballete",
+"varios": "caballetes",
+"grupo": "Mobiliario"
+},
+{
+"en": "blanket",
+"uno": "manta",
+"varios": "mantas",
+"grupo": "Mobiliario"
+},
+{
+"en": "tablecloth",
+"uno": "mantel",
+"varios": "manteles",
+"grupo": "Mobiliario"
+},
+{
+"en": "doormat",
+"uno": "felpudo",
+"varios": "felpudos",
+"grupo": "Mobiliario"
+},
+{
+"en": "coat hanger",
+"uno": "percha",
+"varios": "perchas",
+"grupo": "Mobiliario"
+},
+{
+"en": "hook",
+"uno": "gancho",
+"varios": "ganchos",
+"grupo": "Mobiliario"
+},
+{
+"en": "wall socket",
+"uno": "enchufe",
+"varios": "enchufes",
+"grupo": "Mobiliario"
+},
+{
+"en": "light switch",
+"uno": "interruptor",
+"varios": "interruptores",
+"grupo": "Mobiliario"
+},
+{
+"en": "thermostat",
+"uno": "termostato",
+"varios": "termostatos",
+"grupo": "Mobiliario"
+},
+{
+"en": "fire alarm",
+"uno": "alarma de incendios",
+"varios": "alarmas de incendios",
+"grupo": "Mobiliario"
+},
+{
+"en": "air vent",
+"uno": "rejilla de ventilación",
+"varios": "rejillas de ventilación",
+"grupo": "Mobiliario"
+},
+{
+"en": "water heater",
+"uno": "calentador de agua",
+"varios": "calentadores de agua",
+"grupo": "Mobiliario"
+},
+{
+"en": "stove heater",
+"uno": "estufa",
+"varios": "estufas",
+"grupo": "Mobiliario"
+},
+{
+"en": "desk phone headset",
+"uno": "centralita",
+"varios": "centralitas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "fax machine",
+"uno": "fax",
+"varios": "faxes",
+"grupo": "Informática y oficina"
+},
+{
+"en": "paper shredder",
+"uno": "destructora de papel",
+"varios": "destructoras de papel",
+"grupo": "Informática y oficina"
+},
+{
+"en": "typewriter",
+"uno": "máquina de escribir",
+"varios": "máquinas de escribir",
+"grupo": "Informática y oficina"
+},
+{
+"en": "cash register",
+"uno": "caja registradora",
+"varios": "cajas registradoras",
+"grupo": "Informática y oficina"
+},
+{
+"en": "mouse pad",
+"uno": "alfombrilla de ratón",
+"varios": "alfombrillas de ratón",
+"grupo": "Informática y oficina"
+},
+{
+"en": "usb flash drive",
+"uno": "memoria USB",
+"varios": "memorias USB",
+"grupo": "Informática y oficina"
+},
+{
+"en": "charger",
+"uno": "cargador",
+"varios": "cargadores",
+"grupo": "Informática y oficina"
+},
+{
+"en": "cable",
+"uno": "cable",
+"varios": "cables",
+"grupo": "Informática y oficina"
+},
+{
+"en": "battery",
+"uno": "pila",
+"varios": "pilas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "smart watch",
+"uno": "reloj inteligente",
+"varios": "relojes inteligentes",
+"grupo": "Informática y oficina"
+},
+{
+"en": "radio",
+"uno": "radio",
+"varios": "radios",
+"grupo": "Informática y oficina"
+},
+{
+"en": "stereo system",
+"uno": "equipo de música",
+"varios": "equipos de música",
+"grupo": "Informática y oficina"
+},
+{
+"en": "video camera",
+"uno": "videocámara",
+"varios": "videocámaras",
+"grupo": "Informática y oficina"
+},
+{
+"en": "camera lens",
+"uno": "objetivo de cámara",
+"varios": "objetivos de cámara",
+"grupo": "Informática y oficina"
+},
+{
+"en": "tripod",
+"uno": "trípode",
+"varios": "trípodes",
+"grupo": "Informática y oficina"
+},
+{
+"en": "drone",
+"uno": "dron",
+"varios": "drones",
+"grupo": "Informática y oficina"
+},
+{
+"en": "satellite dish",
+"uno": "antena parabólica",
+"varios": "antenas parabólicas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "antenna",
+"uno": "antena",
+"varios": "antenas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "mp3 player",
+"uno": "reproductor de música",
+"varios": "reproductores de música",
+"grupo": "Informática y oficina"
+},
+{
+"en": "pencil",
+"uno": "lápiz",
+"varios": "lápices",
+"grupo": "Informática y oficina"
+},
+{
+"en": "marker",
+"uno": "rotulador",
+"varios": "rotuladores",
+"grupo": "Informática y oficina"
+},
+{
+"en": "crayon",
+"uno": "cera de colores",
+"varios": "ceras de colores",
+"grupo": "Informática y oficina"
+},
+{
+"en": "paintbrush",
+"uno": "pincel",
+"varios": "pinceles",
+"grupo": "Informática y oficina"
+},
+{
+"en": "eraser",
+"uno": "goma de borrar",
+"varios": "gomas de borrar",
+"grupo": "Informática y oficina"
+},
+{
+"en": "ruler",
+"uno": "regla",
+"varios": "reglas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "pencil sharpener",
+"uno": "sacapuntas",
+"varios": "sacapuntas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "pencil case",
+"uno": "estuche",
+"varios": "estuches",
+"grupo": "Informática y oficina"
+},
+{
+"en": "paper cutter",
+"uno": "guillotina",
+"varios": "guillotinas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "hole punch",
+"uno": "taladradora de papel",
+"varios": "taladradoras de papel",
+"grupo": "Informática y oficina"
+},
+{
+"en": "adhesive tape",
+"uno": "cinta adhesiva",
+"varios": "cintas adhesivas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "rubber stamp",
+"uno": "sello de caucho",
+"varios": "sellos de caucho",
+"grupo": "Informática y oficina"
+},
+{
+"en": "glue bottle",
+"uno": "pegamento",
+"varios": "pegamentos",
+"grupo": "Informática y oficina"
+},
+{
+"en": "paper clip",
+"uno": "clip",
+"varios": "clips",
+"grupo": "Informática y oficina"
+},
+{
+"en": "thumbtack",
+"uno": "chincheta",
+"varios": "chinchetas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "clipboard",
+"uno": "portapapeles",
+"varios": "portapapeles",
+"grupo": "Informática y oficina"
+},
+{
+"en": "envelope",
+"uno": "sobre",
+"varios": "sobres",
+"grupo": "Informática y oficina"
+},
+{
+"en": "notepad",
+"uno": "bloc de notas",
+"varios": "blocs de notas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "newspaper",
+"uno": "periódico",
+"varios": "periódicos",
+"grupo": "Informática y oficina"
+},
+{
+"en": "calendar",
+"uno": "calendario",
+"varios": "calendarios",
+"grupo": "Informática y oficina"
+},
+{
+"en": "map",
+"uno": "mapa",
+"varios": "mapas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "business card",
+"uno": "tarjeta",
+"varios": "tarjetas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "postcard",
+"uno": "postal",
+"varios": "postales",
+"grupo": "Informática y oficina"
+},
+{
+"en": "receipt",
+"uno": "recibo",
+"varios": "recibos",
+"grupo": "Informática y oficina"
+},
+{
+"en": "brochure",
+"uno": "folleto",
+"varios": "folletos",
+"grupo": "Informática y oficina"
+},
+{
+"en": "rubber band",
+"uno": "goma elástica",
+"varios": "gomas elásticas",
+"grupo": "Informática y oficina"
+},
+{
+"en": "trophy",
+"uno": "trofeo",
+"varios": "trofeos",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "medal",
+"uno": "medalla",
+"varios": "medallas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "violin",
+"uno": "violín",
+"varios": "violines",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "cello",
+"uno": "violonchelo",
+"varios": "violonchelos",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "saxophone",
+"uno": "saxofón",
+"varios": "saxofones",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "trumpet",
+"uno": "trompeta",
+"varios": "trompetas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "trombone",
+"uno": "trombón",
+"varios": "trombones",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "flute",
+"uno": "flauta",
+"varios": "flautas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "clarinet",
+"uno": "clarinete",
+"varios": "clarinetes",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "accordion",
+"uno": "acordeón",
+"varios": "acordeones",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "harmonica",
+"uno": "armónica",
+"varios": "armónicas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "harp",
+"uno": "arpa",
+"varios": "arpas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "banjo",
+"uno": "banjo",
+"varios": "banjos",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "bagpipes",
+"uno": "gaita",
+"varios": "gaitas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "tambourine",
+"uno": "pandereta",
+"varios": "panderetas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "maraca",
+"uno": "maraca",
+"varios": "maracas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "cymbal",
+"uno": "platillo",
+"varios": "platillos",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "bell",
+"uno": "campana",
+"varios": "campanas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "music stand",
+"uno": "atril",
+"varios": "atriles",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "cassette tape",
+"uno": "cinta de casete",
+"varios": "cintas de casete",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "videotape",
+"uno": "cinta de vídeo",
+"varios": "cintas de vídeo",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "game console",
+"uno": "consola",
+"varios": "consolas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "joystick",
+"uno": "palanca de mando",
+"varios": "palancas de mando",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "playing cards",
+"uno": "baraja",
+"varios": "barajas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "dice",
+"uno": "dado",
+"varios": "dados",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "chessboard",
+"uno": "tablero de ajedrez",
+"varios": "tableros de ajedrez",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "board game",
+"uno": "juego de mesa",
+"varios": "juegos de mesa",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "puzzle",
+"uno": "puzle",
+"varios": "puzles",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "lego brick",
+"uno": "pieza de construcción",
+"varios": "piezas de construcción",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "toy",
+"uno": "juguete",
+"varios": "juguetes",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "balloon",
+"uno": "globo",
+"varios": "globos",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "kite",
+"uno": "cometa",
+"varios": "cometas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "billiard table",
+"uno": "mesa de billar",
+"varios": "mesas de billar",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "dartboard",
+"uno": "diana",
+"varios": "dianas",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "gift box",
+"uno": "regalo",
+"varios": "regalos",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "mask",
+"uno": "máscara",
+"varios": "máscaras",
+"grupo": "Libros, música y ocio"
+},
+{
+"en": "tennis racket",
+"uno": "raqueta",
+"varios": "raquetas",
+"grupo": "Deporte"
+},
+{
+"en": "table tennis racket",
+"uno": "pala de ping-pong",
+"varios": "palas de ping-pong",
+"grupo": "Deporte"
+},
+{
+"en": "baseball bat",
+"uno": "bate de béisbol",
+"varios": "bates de béisbol",
+"grupo": "Deporte"
+},
+{
+"en": "baseball glove",
+"uno": "guante de béisbol",
+"varios": "guantes de béisbol",
+"grupo": "Deporte"
+},
+{
+"en": "golf club",
+"uno": "palo de golf",
+"varios": "palos de golf",
+"grupo": "Deporte"
+},
+{
+"en": "hockey stick",
+"uno": "palo de hockey",
+"varios": "palos de hockey",
+"grupo": "Deporte"
+},
+{
+"en": "skateboard",
+"uno": "monopatín",
+"varios": "monopatines",
+"grupo": "Deporte"
+},
+{
+"en": "roller skates",
+"uno": "patín",
+"varios": "patines",
+"grupo": "Deporte"
+},
+{
+"en": "skis",
+"uno": "esquí",
+"varios": "esquís",
+"grupo": "Deporte"
+},
+{
+"en": "ski pole",
+"uno": "bastón de esquí",
+"varios": "bastones de esquí",
+"grupo": "Deporte"
+},
+{
+"en": "snowboard",
+"uno": "tabla de snowboard",
+"varios": "tablas de snowboard",
+"grupo": "Deporte"
+},
+{
+"en": "surfboard",
+"uno": "tabla de surf",
+"varios": "tablas de surf",
+"grupo": "Deporte"
+},
+{
+"en": "frisbee",
+"uno": "disco volador",
+"varios": "discos voladores",
+"grupo": "Deporte"
+},
+{
+"en": "dumbbell",
+"uno": "mancuerna",
+"varios": "mancuernas",
+"grupo": "Deporte"
+},
+{
+"en": "yoga mat",
+"uno": "esterilla",
+"varios": "esterillas",
+"grupo": "Deporte"
+},
+{
+"en": "treadmill",
+"uno": "cinta de correr",
+"varios": "cintas de correr",
+"grupo": "Deporte"
+},
+{
+"en": "stationary bicycle",
+"uno": "bicicleta estática",
+"varios": "bicicletas estáticas",
+"grupo": "Deporte"
+},
+{
+"en": "punching bag",
+"uno": "saco de boxeo",
+"varios": "sacos de boxeo",
+"grupo": "Deporte"
+},
+{
+"en": "boxing glove",
+"uno": "guante de boxeo",
+"varios": "guantes de boxeo",
+"grupo": "Deporte"
+},
+{
+"en": "helmet",
+"uno": "casco",
+"varios": "cascos",
+"grupo": "Deporte"
+},
+{
+"en": "swimming goggles",
+"uno": "gafas de protección",
+"varios": "gafas de protección",
+"grupo": "Deporte"
+},
+{
+"en": "swimming flippers",
+"uno": "aletas de buceo",
+"varios": "aletas de buceo",
+"grupo": "Deporte"
+},
+{
+"en": "life jacket",
+"uno": "chaleco salvavidas",
+"varios": "chalecos salvavidas",
+"grupo": "Deporte"
+},
+{
+"en": "life buoy",
+"uno": "salvavidas",
+"varios": "salvavidas",
+"grupo": "Deporte"
+},
+{
+"en": "paddle",
+"uno": "remo",
+"varios": "remos",
+"grupo": "Deporte"
+},
+{
+"en": "fishing rod",
+"uno": "caña de pescar",
+"varios": "cañas de pescar",
+"grupo": "Deporte"
+},
+{
+"en": "sleeping bag",
+"uno": "saco de dormir",
+"varios": "sacos de dormir",
+"grupo": "Deporte"
+},
+{
+"en": "bow and arrow",
+"uno": "arco y flechas",
+"varios": "arcos y flechas",
+"grupo": "Deporte"
+},
+{
+"en": "trampoline",
+"uno": "cama elástica",
+"varios": "camas elásticas",
+"grupo": "Deporte"
+},
+{
+"en": "teapot",
+"uno": "tetera",
+"varios": "teteras",
+"grupo": "Cocina y casa"
+},
+{
+"en": "pitcher",
+"uno": "jarra",
+"varios": "jarras",
+"grupo": "Cocina y casa"
+},
+{
+"en": "thermos bottle",
+"uno": "termo",
+"varios": "termos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "saucer",
+"uno": "platillo de taza",
+"varios": "platillos de taza",
+"grupo": "Cocina y casa"
+},
+{
+"en": "serving tray",
+"uno": "bandeja",
+"varios": "bandejas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "paper plate",
+"uno": "plato desechable",
+"varios": "platos desechables",
+"grupo": "Cocina y casa"
+},
+{
+"en": "paper cup",
+"uno": "vaso desechable",
+"varios": "vasos desechables",
+"grupo": "Cocina y casa"
+},
+{
+"en": "shot glass",
+"uno": "vaso de chupito",
+"varios": "vasos de chupito",
+"grupo": "Cocina y casa"
+},
+{
+"en": "chopsticks",
+"uno": "palillo chino",
+"varios": "palillos chinos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "drinking straw",
+"uno": "pajita",
+"varios": "pajitas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "toothpick",
+"uno": "palillo",
+"varios": "palillos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "spatula",
+"uno": "espátula de cocina",
+"varios": "espátulas de cocina",
+"grupo": "Cocina y casa"
+},
+{
+"en": "ladle",
+"uno": "cucharón",
+"varios": "cucharones",
+"grupo": "Cocina y casa"
+},
+{
+"en": "whisk",
+"uno": "batidor de varillas",
+"varios": "batidores de varillas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "kitchen tongs",
+"uno": "pinzas de cocina",
+"varios": "pinzas de cocina",
+"grupo": "Cocina y casa"
+},
+{
+"en": "rolling pin",
+"uno": "rodillo de cocina",
+"varios": "rodillos de cocina",
+"grupo": "Cocina y casa"
+},
+{
+"en": "grater",
+"uno": "rallador",
+"varios": "ralladores",
+"grupo": "Cocina y casa"
+},
+{
+"en": "peeler",
+"uno": "pelador",
+"varios": "peladores",
+"grupo": "Cocina y casa"
+},
+{
+"en": "strainer",
+"uno": "colador",
+"varios": "coladores",
+"grupo": "Cocina y casa"
+},
+{
+"en": "funnel",
+"uno": "embudo",
+"varios": "embudos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "can opener",
+"uno": "abrelatas",
+"varios": "abrelatas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "corkscrew",
+"uno": "sacacorchos",
+"varios": "sacacorchos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "pizza cutter",
+"uno": "cortapizzas",
+"varios": "cortapizzas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "measuring cup",
+"uno": "vaso medidor",
+"varios": "vasos medidores",
+"grupo": "Cocina y casa"
+},
+{
+"en": "chopping board",
+"uno": "tabla de cortar",
+"varios": "tablas de cortar",
+"grupo": "Cocina y casa"
+},
+{
+"en": "salt shaker",
+"uno": "salero",
+"varios": "saleros",
+"grupo": "Cocina y casa"
+},
+{
+"en": "pepper mill",
+"uno": "molinillo de pimienta",
+"varios": "molinillos de pimienta",
+"grupo": "Cocina y casa"
+},
+{
+"en": "sugar bowl",
+"uno": "azucarero",
+"varios": "azucareros",
+"grupo": "Cocina y casa"
+},
+{
+"en": "spice rack",
+"uno": "especiero",
+"varios": "especieros",
+"grupo": "Cocina y casa"
+},
+{
+"en": "wok",
+"uno": "wok",
+"varios": "woks",
+"grupo": "Cocina y casa"
+},
+{
+"en": "pressure cooker",
+"uno": "olla a presión",
+"varios": "ollas a presión",
+"grupo": "Cocina y casa"
+},
+{
+"en": "slow cooker",
+"uno": "olla eléctrica",
+"varios": "ollas eléctricas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "air fryer",
+"uno": "freidora de aire",
+"varios": "freidoras de aire",
+"grupo": "Cocina y casa"
+},
+{
+"en": "waffle iron",
+"uno": "gofrera",
+"varios": "gofreras",
+"grupo": "Cocina y casa"
+},
+{
+"en": "stand mixer",
+"uno": "amasadora",
+"varios": "amasadoras",
+"grupo": "Cocina y casa"
+},
+{
+"en": "food processor",
+"uno": "robot de cocina",
+"varios": "robots de cocina",
+"grupo": "Cocina y casa"
+},
+{
+"en": "juicer",
+"uno": "exprimidor",
+"varios": "exprimidores",
+"grupo": "Cocina y casa"
+},
+{
+"en": "kitchen scale",
+"uno": "báscula",
+"varios": "básculas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "timer",
+"uno": "temporizador",
+"varios": "temporizadores",
+"grupo": "Cocina y casa"
+},
+{
+"en": "stove",
+"uno": "cocina",
+"varios": "cocinas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "range hood",
+"uno": "campana extractora",
+"varios": "campanas extractoras",
+"grupo": "Cocina y casa"
+},
+{
+"en": "dishwasher",
+"uno": "lavavajillas",
+"varios": "lavavajillas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "water dispenser",
+"uno": "dispensador de agua",
+"varios": "dispensadores de agua",
+"grupo": "Cocina y casa"
+},
+{
+"en": "wine rack",
+"uno": "botellero",
+"varios": "botelleros",
+"grupo": "Cocina y casa"
+},
+{
+"en": "ice bucket",
+"uno": "cubitera",
+"varios": "cubiteras",
+"grupo": "Cocina y casa"
+},
+{
+"en": "oven mitt",
+"uno": "manopla de horno",
+"varios": "manoplas de horno",
+"grupo": "Cocina y casa"
+},
+{
+"en": "apron",
+"uno": "delantal",
+"varios": "delantales",
+"grupo": "Cocina y casa"
+},
+{
+"en": "napkin",
+"uno": "servilleta",
+"varios": "servilletas",
+"grupo": "Cocina y casa"
+},
+{
+"en": "place mat",
+"uno": "mantel individual",
+"varios": "manteles individuales",
+"grupo": "Cocina y casa"
+},
+{
+"en": "coaster",
+"uno": "posavasos",
+"varios": "posavasos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "aluminum foil roll",
+"uno": "papel de aluminio",
+"varios": "rollos de papel de aluminio",
+"grupo": "Cocina y casa"
+},
+{
+"en": "paper towel roll",
+"uno": "papel de cocina",
+"varios": "rollos de papel de cocina",
+"grupo": "Cocina y casa"
+},
+{
+"en": "bottle cap",
+"uno": "tapón",
+"varios": "tapones",
+"grupo": "Cocina y casa"
+},
+{
+"en": "lunch box",
+"uno": "fiambrera",
+"varios": "fiambreras",
+"grupo": "Cocina y casa"
+},
+{
+"en": "canister",
+"uno": "bote",
+"varios": "botes",
+"grupo": "Cocina y casa"
+},
+{
+"en": "faucet",
+"uno": "grifo",
+"varios": "grifos",
+"grupo": "Cocina y casa"
+},
+{
+"en": "bathtub",
+"uno": "bañera",
+"varios": "bañeras",
+"grupo": "Baño e higiene"
+},
+{
+"en": "shower head",
+"uno": "ducha",
+"varios": "duchas",
+"grupo": "Baño e higiene"
+},
+{
+"en": "bidet",
+"uno": "bidé",
+"varios": "bidés",
+"grupo": "Baño e higiene"
+},
+{
+"en": "urinal",
+"uno": "urinario",
+"varios": "urinarios",
+"grupo": "Baño e higiene"
+},
+{
+"en": "toilet paper",
+"uno": "rollo de papel higiénico",
+"varios": "rollos de papel higiénico",
+"grupo": "Baño e higiene"
+},
+{
+"en": "tissue box",
+"uno": "caja de pañuelos",
+"varios": "cajas de pañuelos",
+"grupo": "Baño e higiene"
+},
+{
+"en": "towel rack",
+"uno": "toallero",
+"varios": "toalleros",
+"grupo": "Baño e higiene"
+},
+{
+"en": "soap bar",
+"uno": "jabón",
+"varios": "jabones",
+"grupo": "Baño e higiene"
+},
+{
+"en": "soap dispenser",
+"uno": "dispensador de jabón",
+"varios": "dispensadores de jabón",
+"grupo": "Baño e higiene"
+},
+{
+"en": "hand dryer",
+"uno": "secamanos",
+"varios": "secamanos",
+"grupo": "Baño e higiene"
+},
+{
+"en": "shampoo bottle",
+"uno": "champú",
+"varios": "botes de champú",
+"grupo": "Baño e higiene"
+},
+{
+"en": "toothbrush",
+"uno": "cepillo de dientes",
+"varios": "cepillos de dientes",
+"grupo": "Baño e higiene"
+},
+{
+"en": "toothpaste",
+"uno": "pasta de dientes",
+"varios": "pastas de dientes",
+"grupo": "Baño e higiene"
+},
+{
+"en": "hairbrush",
+"uno": "cepillo de pelo",
+"varios": "cepillos de pelo",
+"grupo": "Baño e higiene"
+},
+{
+"en": "hair comb",
+"uno": "peine",
+"varios": "peines",
+"grupo": "Baño e higiene"
+},
+{
+"en": "hair dryer",
+"uno": "secador de pelo",
+"varios": "secadores de pelo",
+"grupo": "Baño e higiene"
+},
+{
+"en": "razor",
+"uno": "maquinilla de afeitar",
+"varios": "maquinillas de afeitar",
+"grupo": "Baño e higiene"
+},
+{
+"en": "perfume bottle",
+"uno": "perfume",
+"varios": "perfumes",
+"grupo": "Baño e higiene"
+},
+{
+"en": "lipstick",
+"uno": "pintalabios",
+"varios": "pintalabios",
+"grupo": "Baño e higiene"
+},
+{
+"en": "nail polish",
+"uno": "esmalte de uñas",
+"varios": "esmaltes de uñas",
+"grupo": "Baño e higiene"
+},
+{
+"en": "spray bottle",
+"uno": "pulverizador",
+"varios": "pulverizadores",
+"grupo": "Baño e higiene"
+},
+{
+"en": "aerosol spray can",
+"uno": "aerosol",
+"varios": "aerosoles",
+"grupo": "Baño e higiene"
+},
+{
+"en": "diaper",
+"uno": "pañal",
+"varios": "pañales",
+"grupo": "Baño e higiene"
+},
+{
+"en": "sponge",
+"uno": "esponja",
+"varios": "esponjas",
+"grupo": "Baño e higiene"
+},
+{
+"en": "scrubbing brush",
+"uno": "cepillo de limpieza",
+"varios": "cepillos de limpieza",
+"grupo": "Baño e higiene"
+},
+{
+"en": "broom",
+"uno": "escoba",
+"varios": "escobas",
+"grupo": "Baño e higiene"
+},
+{
+"en": "mop",
+"uno": "fregona",
+"varios": "fregonas",
+"grupo": "Baño e higiene"
+},
+{
+"en": "dustpan",
+"uno": "recogedor",
+"varios": "recogedores",
+"grupo": "Baño e higiene"
+},
+{
+"en": "detergent bottle",
+"uno": "detergente",
+"varios": "detergentes",
+"grupo": "Baño e higiene"
+},
+{
+"en": "ironing board",
+"uno": "tabla de planchar",
+"varios": "tablas de planchar",
+"grupo": "Baño e higiene"
+},
+{
+"en": "clothespin",
+"uno": "pinza de la ropa",
+"varios": "pinzas de la ropa",
+"grupo": "Baño e higiene"
+},
+{
+"en": "laundry basket",
+"uno": "cesto de la ropa",
+"varios": "cestos de la ropa",
+"grupo": "Baño e higiene"
+},
+{
+"en": "weighing scale",
+"uno": "báscula de baño",
+"varios": "básculas de baño",
+"grupo": "Baño e higiene"
+},
+{
+"en": "medicine bottle",
+"uno": "medicamento",
+"varios": "medicamentos",
+"grupo": "Salud"
+},
+{
+"en": "syringe",
+"uno": "jeringuilla",
+"varios": "jeringuillas",
+"grupo": "Salud"
+},
+{
+"en": "thermometer",
+"uno": "termómetro",
+"varios": "termómetros",
+"grupo": "Salud"
+},
+{
+"en": "stethoscope",
+"uno": "fonendoscopio",
+"varios": "fonendoscopios",
+"grupo": "Salud"
+},
+{
+"en": "bandage",
+"uno": "venda",
+"varios": "vendas",
+"grupo": "Salud"
+},
+{
+"en": "first aid kit",
+"uno": "botiquín",
+"varios": "botiquines",
+"grupo": "Salud"
+},
+{
+"en": "wheelchair",
+"uno": "silla de ruedas",
+"varios": "sillas de ruedas",
+"grupo": "Salud"
+},
+{
+"en": "crutch",
+"uno": "muleta",
+"varios": "muletas",
+"grupo": "Salud"
+},
+{
+"en": "walking cane",
+"uno": "bastón",
+"varios": "bastones",
+"grupo": "Salud"
+},
+{
+"en": "stretcher",
+"uno": "camilla",
+"varios": "camillas",
+"grupo": "Salud"
+},
+{
+"en": "face mask",
+"uno": "mascarilla",
+"varios": "mascarillas",
+"grupo": "Salud"
+},
+{
+"en": "microscope",
+"uno": "microscopio",
+"varios": "microscopios",
+"grupo": "Salud"
+},
+{
+"en": "plastic bag",
+"uno": "bolsa de plástico",
+"varios": "bolsas de plástico",
+"grupo": "Almacén y taller"
+},
+{
+"en": "paper bag",
+"uno": "bolsa de papel",
+"varios": "bolsas de papel",
+"grupo": "Almacén y taller"
+},
+{
+"en": "sack",
+"uno": "saco",
+"varios": "sacos",
+"grupo": "Almacén y taller"
+},
+{
+"en": "storage tank",
+"uno": "depósito",
+"varios": "depósitos",
+"grupo": "Almacén y taller"
+},
+{
+"en": "gas cylinder",
+"uno": "bombona",
+"varios": "bombonas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "jerry can",
+"uno": "garrafa",
+"varios": "garrafas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "cooler box",
+"uno": "nevera portátil",
+"varios": "neveras portátiles",
+"grupo": "Almacén y taller"
+},
+{
+"en": "shopping cart",
+"uno": "carro de la compra",
+"varios": "carros de la compra",
+"grupo": "Almacén y taller"
+},
+{
+"en": "hand truck",
+"uno": "carro de carga",
+"varios": "carros de carga",
+"grupo": "Almacén y taller"
+},
+{
+"en": "forklift",
+"uno": "carretilla elevadora",
+"varios": "carretillas elevadoras",
+"grupo": "Almacén y taller"
+},
+{
+"en": "step stool",
+"uno": "escalón",
+"varios": "escalones",
+"grupo": "Almacén y taller"
+},
+{
+"en": "rope",
+"uno": "cuerda",
+"varios": "cuerdas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "chain",
+"uno": "cadena",
+"varios": "cadenas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "pipe",
+"uno": "tubería",
+"varios": "tuberías",
+"grupo": "Almacén y taller"
+},
+{
+"en": "padlock",
+"uno": "candado",
+"varios": "candados",
+"grupo": "Almacén y taller"
+},
+{
+"en": "key",
+"uno": "llave",
+"varios": "llaves",
+"grupo": "Almacén y taller"
+},
+{
+"en": "saw",
+"uno": "sierra",
+"varios": "sierras",
+"grupo": "Almacén y taller"
+},
+{
+"en": "chainsaw",
+"uno": "motosierra",
+"varios": "motosierras",
+"grupo": "Almacén y taller"
+},
+{
+"en": "axe",
+"uno": "hacha",
+"varios": "hachas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "pliers",
+"uno": "alicate",
+"varios": "alicates",
+"grupo": "Almacén y taller"
+},
+{
+"en": "chisel",
+"uno": "formón",
+"varios": "formones",
+"grupo": "Almacén y taller"
+},
+{
+"en": "ratchet",
+"uno": "carraca",
+"varios": "carracas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "angle grinder",
+"uno": "amoladora",
+"varios": "amoladoras",
+"grupo": "Almacén y taller"
+},
+{
+"en": "paint roller",
+"uno": "rodillo de pintura",
+"varios": "rodillos de pintura",
+"grupo": "Almacén y taller"
+},
+{
+"en": "paint can",
+"uno": "bote de pintura",
+"varios": "botes de pintura",
+"grupo": "Almacén y taller"
+},
+{
+"en": "tape measure",
+"uno": "cinta métrica",
+"varios": "cintas métricas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "spirit level",
+"uno": "nivel",
+"varios": "niveles",
+"grupo": "Almacén y taller"
+},
+{
+"en": "screw",
+"uno": "tornillo",
+"varios": "tornillos",
+"grupo": "Almacén y taller"
+},
+{
+"en": "nail",
+"uno": "clavo",
+"varios": "clavos",
+"grupo": "Almacén y taller"
+},
+{
+"en": "hex nut",
+"uno": "tuerca",
+"varios": "tuercas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "crowbar",
+"uno": "palanca",
+"varios": "palancas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "utility knife",
+"uno": "cúter",
+"varios": "cúteres",
+"grupo": "Almacén y taller"
+},
+{
+"en": "pocket knife",
+"uno": "navaja",
+"varios": "navajas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "flashlight",
+"uno": "linterna",
+"varios": "linternas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "binoculars",
+"uno": "prismáticos",
+"varios": "prismáticos",
+"grupo": "Almacén y taller"
+},
+{
+"en": "magnifying glass",
+"uno": "lupa",
+"varios": "lupas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "sewing machine",
+"uno": "máquina de coser",
+"varios": "máquinas de coser",
+"grupo": "Almacén y taller"
+},
+{
+"en": "thread spool",
+"uno": "carrete de hilo",
+"varios": "carretes de hilo",
+"grupo": "Almacén y taller"
+},
+{
+"en": "generator",
+"uno": "generador",
+"varios": "generadores",
+"grupo": "Almacén y taller"
+},
+{
+"en": "solar panel",
+"uno": "placa solar",
+"varios": "placas solares",
+"grupo": "Almacén y taller"
+},
+{
+"en": "traffic cone",
+"uno": "cono",
+"varios": "conos",
+"grupo": "Almacén y taller"
+},
+{
+"en": "tarp",
+"uno": "lona",
+"varios": "lonas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "brick",
+"uno": "ladrillo",
+"varios": "ladrillos",
+"grupo": "Almacén y taller"
+},
+{
+"en": "matchbox",
+"uno": "caja de cerillas",
+"varios": "cajas de cerillas",
+"grupo": "Almacén y taller"
+},
+{
+"en": "lighter",
+"uno": "mechero",
+"varios": "mecheros",
+"grupo": "Almacén y taller"
+},
+{
+"en": "ashtray",
+"uno": "cenicero",
+"varios": "ceniceros",
+"grupo": "Almacén y taller"
+},
+{
+"en": "cigarette",
+"uno": "cigarrillo",
+"varios": "cigarrillos",
+"grupo": "Almacén y taller"
+},
+{
+"en": "truck",
+"uno": "camión",
+"varios": "camiones",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "pickup truck",
+"uno": "camioneta",
+"varios": "camionetas",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "van",
+"uno": "furgoneta",
+"varios": "furgonetas",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "bus",
+"uno": "autobús",
+"varios": "autobuses",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "ambulance",
+"uno": "ambulancia",
+"varios": "ambulancias",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "train",
+"uno": "tren",
+"varios": "trenes",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "airplane",
+"uno": "avión",
+"varios": "aviones",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "helicopter",
+"uno": "helicóptero",
+"varios": "helicópteros",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "boat",
+"uno": "barco",
+"varios": "barcos",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "canoe",
+"uno": "canoa",
+"varios": "canoas",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "jet ski",
+"uno": "moto de agua",
+"varios": "motos de agua",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "snowmobile",
+"uno": "moto de nieve",
+"varios": "motos de nieve",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "tractor",
+"uno": "tractor",
+"varios": "tractores",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "excavator",
+"uno": "excavadora",
+"varios": "excavadoras",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "motor scooter",
+"uno": "escúter",
+"varios": "escúteres",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "kick scooter",
+"uno": "patinete",
+"varios": "patinetes",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "tricycle",
+"uno": "triciclo",
+"varios": "triciclos",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "golf cart",
+"uno": "coche de golf",
+"varios": "coches de golf",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "baby stroller",
+"uno": "cochecito de bebé",
+"varios": "cochecitos de bebé",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "horse carriage",
+"uno": "carruaje",
+"varios": "carruajes",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "trailer",
+"uno": "remolque",
+"varios": "remolques",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "wheel",
+"uno": "rueda",
+"varios": "ruedas",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "license plate",
+"uno": "matrícula",
+"varios": "matrículas",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "steering wheel",
+"uno": "volante",
+"varios": "volantes",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "traffic light",
+"uno": "semáforo",
+"varios": "semáforos",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "stop sign",
+"uno": "señal de stop",
+"varios": "señales de stop",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "traffic sign",
+"uno": "señal de tráfico",
+"varios": "señales de tráfico",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "street light",
+"uno": "farola",
+"varios": "farolas",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "billboard",
+"uno": "valla publicitaria",
+"varios": "vallas publicitarias",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "fire hydrant",
+"uno": "boca de incendios",
+"varios": "bocas de incendios",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "parking meter",
+"uno": "parquímetro",
+"varios": "parquímetros",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "mailbox",
+"uno": "buzón",
+"varios": "buzones",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "dumpster",
+"uno": "contenedor de basura",
+"varios": "contenedores de basura",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "shipping container",
+"uno": "contenedor de carga",
+"varios": "contenedores de carga",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "manhole cover",
+"uno": "tapa de alcantarilla",
+"varios": "tapas de alcantarilla",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "vending machine",
+"uno": "máquina expendedora",
+"varios": "máquinas expendedoras",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "telephone booth",
+"uno": "cabina telefónica",
+"varios": "cabinas telefónicas",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "awning",
+"uno": "toldo",
+"varios": "toldos",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "buoy",
+"uno": "boya",
+"varios": "boyas",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "house",
+"uno": "casa",
+"varios": "casas",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "security camera",
+"uno": "cámara de vigilancia",
+"varios": "cámaras de vigilancia",
+"grupo": "Vehículos y calle"
+},
+{
+"en": "trousers",
+"uno": "pantalón",
+"varios": "pantalones",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "shorts",
+"uno": "pantalón corto",
+"varios": "pantalones cortos",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "dress",
+"uno": "vestido",
+"varios": "vestidos",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "skirt",
+"uno": "falda",
+"varios": "faldas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "sweater",
+"uno": "jersey",
+"varios": "jerséis",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "t-shirt",
+"uno": "camiseta",
+"varios": "camisetas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "vest",
+"uno": "chaleco",
+"varios": "chalecos",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "suit",
+"uno": "traje",
+"varios": "trajes",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "pajamas",
+"uno": "pijama",
+"varios": "pijamas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "bathrobe",
+"uno": "albornoz",
+"varios": "albornoces",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "swimsuit",
+"uno": "bañador",
+"varios": "bañadores",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "bra",
+"uno": "sujetador",
+"varios": "sujetadores",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "underwear",
+"uno": "ropa interior",
+"varios": "ropa interior",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "sock",
+"uno": "calcetín",
+"varios": "calcetines",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "high heels",
+"uno": "zapato de tacón",
+"varios": "zapatos de tacón",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "slipper",
+"uno": "zapatilla de casa",
+"varios": "zapatillas de casa",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "flip-flops",
+"uno": "chancla",
+"varios": "chanclas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "glove",
+"uno": "guante",
+"varios": "guantes",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "scarf",
+"uno": "bufanda",
+"varios": "bufandas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "necktie",
+"uno": "corbata",
+"varios": "corbatas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "bow tie",
+"uno": "pajarita",
+"varios": "pajaritas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "belt",
+"uno": "cinturón",
+"varios": "cinturones",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "wallet",
+"uno": "cartera",
+"varios": "carteras",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "briefcase",
+"uno": "maletín",
+"varios": "maletines",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "duffel bag",
+"uno": "bolsa de deporte",
+"varios": "bolsas de deporte",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "earring",
+"uno": "pendiente",
+"varios": "pendientes",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "necklace",
+"uno": "collar",
+"varios": "collares",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "bracelet",
+"uno": "pulsera",
+"varios": "pulseras",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "ring",
+"uno": "anillo",
+"varios": "anillos",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "crown",
+"uno": "corona",
+"varios": "coronas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "wig",
+"uno": "peluca",
+"varios": "pelucas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "coin",
+"uno": "moneda",
+"varios": "monedas",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "banknote",
+"uno": "billete",
+"varios": "billetes",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "passport",
+"uno": "pasaporte",
+"varios": "pasaportes",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "pacifier",
+"uno": "chupete",
+"varios": "chupetes",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "bib",
+"uno": "babero",
+"varios": "baberos",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "baby bottle",
+"uno": "biberón",
+"varios": "biberones",
+"grupo": "Ropa y objetos personales"
+},
+{
+"en": "apple",
+"uno": "manzana",
+"varios": "manzanas",
+"grupo": "Alimentos"
+},
+{
+"en": "orange",
+"uno": "naranja",
+"varios": "naranjas",
+"grupo": "Alimentos"
+},
+{
+"en": "banana",
+"uno": "plátano",
+"varios": "plátanos",
+"grupo": "Alimentos"
+},
+{
+"en": "lemon",
+"uno": "limón",
+"varios": "limones",
+"grupo": "Alimentos"
+},
+{
+"en": "lime",
+"uno": "lima",
+"varios": "limas",
+"grupo": "Alimentos"
+},
+{
+"en": "pear",
+"uno": "pera",
+"varios": "peras",
+"grupo": "Alimentos"
+},
+{
+"en": "peach",
+"uno": "melocotón",
+"varios": "melocotones",
+"grupo": "Alimentos"
+},
+{
+"en": "strawberry",
+"uno": "fresa",
+"varios": "fresas",
+"grupo": "Alimentos"
+},
+{
+"en": "raspberry",
+"uno": "frambuesa",
+"varios": "frambuesas",
+"grupo": "Alimentos"
+},
+{
+"en": "blueberry",
+"uno": "arándano",
+"varios": "arándanos",
+"grupo": "Alimentos"
+},
+{
+"en": "cherry",
+"uno": "cereza",
+"varios": "cerezas",
+"grupo": "Alimentos"
+},
+{
+"en": "grape",
+"uno": "racimo de uvas",
+"varios": "racimos de uvas",
+"grupo": "Alimentos"
+},
+{
+"en": "watermelon",
+"uno": "sandía",
+"varios": "sandías",
+"grupo": "Alimentos"
+},
+{
+"en": "melon",
+"uno": "melón",
+"varios": "melones",
+"grupo": "Alimentos"
+},
+{
+"en": "pineapple",
+"uno": "piña",
+"varios": "piñas",
+"grupo": "Alimentos"
+},
+{
+"en": "mango",
+"uno": "mango",
+"varios": "mangos",
+"grupo": "Alimentos"
+},
+{
+"en": "kiwi fruit",
+"uno": "kiwi",
+"varios": "kiwis",
+"grupo": "Alimentos"
+},
+{
+"en": "coconut",
+"uno": "coco",
+"varios": "cocos",
+"grupo": "Alimentos"
+},
+{
+"en": "pomegranate",
+"uno": "granada",
+"varios": "granadas",
+"grupo": "Alimentos"
+},
+{
+"en": "grapefruit",
+"uno": "pomelo",
+"varios": "pomelos",
+"grupo": "Alimentos"
+},
+{
+"en": "fig",
+"uno": "higo",
+"varios": "higos",
+"grupo": "Alimentos"
+},
+{
+"en": "avocado",
+"uno": "aguacate",
+"varios": "aguacates",
+"grupo": "Alimentos"
+},
+{
+"en": "tomato",
+"uno": "tomate",
+"varios": "tomates",
+"grupo": "Alimentos"
+},
+{
+"en": "potato",
+"uno": "patata",
+"varios": "patatas",
+"grupo": "Alimentos"
+},
+{
+"en": "onion",
+"uno": "cebolla",
+"varios": "cebollas",
+"grupo": "Alimentos"
+},
+{
+"en": "garlic",
+"uno": "ajo",
+"varios": "ajos",
+"grupo": "Alimentos"
+},
+{
+"en": "carrot",
+"uno": "zanahoria",
+"varios": "zanahorias",
+"grupo": "Alimentos"
+},
+{
+"en": "broccoli",
+"uno": "brócoli",
+"varios": "brócolis",
+"grupo": "Alimentos"
+},
+{
+"en": "cauliflower",
+"uno": "coliflor",
+"varios": "coliflores",
+"grupo": "Alimentos"
+},
+{
+"en": "cabbage",
+"uno": "repollo",
+"varios": "repollos",
+"grupo": "Alimentos"
+},
+{
+"en": "lettuce",
+"uno": "lechuga",
+"varios": "lechugas",
+"grupo": "Alimentos"
+},
+{
+"en": "cucumber",
+"uno": "pepino",
+"varios": "pepinos",
+"grupo": "Alimentos"
+},
+{
+"en": "zucchini",
+"uno": "calabacín",
+"varios": "calabacines",
+"grupo": "Alimentos"
+},
+{
+"en": "eggplant",
+"uno": "berenjena",
+"varios": "berenjenas",
+"grupo": "Alimentos"
+},
+{
+"en": "bell pepper",
+"uno": "pimiento",
+"varios": "pimientos",
+"grupo": "Alimentos"
+},
+{
+"en": "pumpkin",
+"uno": "calabaza",
+"varios": "calabazas",
+"grupo": "Alimentos"
+},
+{
+"en": "corn",
+"uno": "mazorca de maíz",
+"varios": "mazorcas de maíz",
+"grupo": "Alimentos"
+},
+{
+"en": "asparagus",
+"uno": "espárrago",
+"varios": "espárragos",
+"grupo": "Alimentos"
+},
+{
+"en": "artichoke",
+"uno": "alcachofa",
+"varios": "alcachofas",
+"grupo": "Alimentos"
+},
+{
+"en": "radish",
+"uno": "rábano",
+"varios": "rábanos",
+"grupo": "Alimentos"
+},
+{
+"en": "mushroom",
+"uno": "seta",
+"varios": "setas",
+"grupo": "Alimentos"
+},
+{
+"en": "nut",
+"uno": "fruto seco",
+"varios": "frutos secos",
+"grupo": "Alimentos"
+},
+{
+"en": "bread",
+"uno": "pan",
+"varios": "panes",
+"grupo": "Alimentos"
+},
+{
+"en": "croissant",
+"uno": "cruasán",
+"varios": "cruasanes",
+"grupo": "Alimentos"
+},
+{
+"en": "bagel",
+"uno": "rosquilla de pan",
+"varios": "rosquillas de pan",
+"grupo": "Alimentos"
+},
+{
+"en": "pretzel",
+"uno": "lazo salado",
+"varios": "lazos salados",
+"grupo": "Alimentos"
+},
+{
+"en": "doughnut",
+"uno": "dónut",
+"varios": "dónuts",
+"grupo": "Alimentos"
+},
+{
+"en": "cookie",
+"uno": "galleta",
+"varios": "galletas",
+"grupo": "Alimentos"
+},
+{
+"en": "cake",
+"uno": "tarta",
+"varios": "tartas",
+"grupo": "Alimentos"
+},
+{
+"en": "cupcake",
+"uno": "magdalena",
+"varios": "magdalenas",
+"grupo": "Alimentos"
+},
+{
+"en": "pie",
+"uno": "empanada",
+"varios": "empanadas",
+"grupo": "Alimentos"
+},
+{
+"en": "pastry",
+"uno": "bollo",
+"varios": "bollos",
+"grupo": "Alimentos"
+},
+{
+"en": "pancake",
+"uno": "tortita",
+"varios": "tortitas",
+"grupo": "Alimentos"
+},
+{
+"en": "waffle",
+"uno": "gofre",
+"varios": "gofres",
+"grupo": "Alimentos"
+},
+{
+"en": "ice cream",
+"uno": "helado",
+"varios": "helados",
+"grupo": "Alimentos"
+},
+{
+"en": "candy",
+"uno": "caramelo",
+"varios": "caramelos",
+"grupo": "Alimentos"
+},
+{
+"en": "chocolate bar",
+"uno": "chocolatina",
+"varios": "chocolatinas",
+"grupo": "Alimentos"
+},
+{
+"en": "pizza",
+"uno": "pizza",
+"varios": "pizzas",
+"grupo": "Alimentos"
+},
+{
+"en": "sandwich",
+"uno": "bocadillo",
+"varios": "bocadillos",
+"grupo": "Alimentos"
+},
+{
+"en": "hamburger",
+"uno": "hamburguesa",
+"varios": "hamburguesas",
+"grupo": "Alimentos"
+},
+{
+"en": "hot dog",
+"uno": "perrito caliente",
+"varios": "perritos calientes",
+"grupo": "Alimentos"
+},
+{
+"en": "french fries",
+"uno": "patatas fritas",
+"varios": "raciones de patatas fritas",
+"grupo": "Alimentos"
+},
+{
+"en": "taco",
+"uno": "taco",
+"varios": "tacos",
+"grupo": "Alimentos"
+},
+{
+"en": "sushi",
+"uno": "pieza de sushi",
+"varios": "piezas de sushi",
+"grupo": "Alimentos"
+},
+{
+"en": "pasta",
+"uno": "plato de pasta",
+"varios": "platos de pasta",
+"grupo": "Alimentos"
+},
+{
+"en": "salad",
+"uno": "ensalada",
+"varios": "ensaladas",
+"grupo": "Alimentos"
+},
+{
+"en": "soup",
+"uno": "sopa",
+"varios": "sopas",
+"grupo": "Alimentos"
+},
+{
+"en": "egg",
+"uno": "huevo",
+"varios": "huevos",
+"grupo": "Alimentos"
+},
+{
+"en": "cheese",
+"uno": "queso",
+"varios": "quesos",
+"grupo": "Alimentos"
+},
+{
+"en": "sausage",
+"uno": "salchicha",
+"varios": "salchichas",
+"grupo": "Alimentos"
+},
+{
+"en": "steak",
+"uno": "filete",
+"varios": "filetes",
+"grupo": "Alimentos"
+},
+{
+"en": "ham",
+"uno": "jamón",
+"varios": "jamones",
+"grupo": "Alimentos"
+},
+{
+"en": "shrimp",
+"uno": "gamba",
+"varios": "gambas",
+"grupo": "Alimentos"
+},
+{
+"en": "lobster",
+"uno": "langosta",
+"varios": "langostas",
+"grupo": "Alimentos"
+},
+{
+"en": "oyster",
+"uno": "ostra",
+"varios": "ostras",
+"grupo": "Alimentos"
+},
+{
+"en": "popcorn",
+"uno": "palomitas",
+"varios": "raciones de palomitas",
+"grupo": "Alimentos"
+},
+{
+"en": "milk carton",
+"uno": "cartón de leche",
+"varios": "cartones de leche",
+"grupo": "Alimentos"
+},
+{
+"en": "juice carton",
+"uno": "zumo",
+"varios": "zumos",
+"grupo": "Alimentos"
+},
+{
+"en": "yogurt",
+"uno": "yogur",
+"varios": "yogures",
+"grupo": "Alimentos"
+},
+{
+"en": "food packet",
+"uno": "paquete de comida",
+"varios": "paquetes de comida",
+"grupo": "Alimentos"
+},
+{
+"en": "egg carton",
+"uno": "huevera",
+"varios": "hueveras",
+"grupo": "Alimentos"
+},
+{
+"en": "cocktail",
+"uno": "cóctel",
+"varios": "cócteles",
+"grupo": "Alimentos"
+},
+{
+"en": "coffee beans bag",
+"uno": "paquete de café",
+"varios": "paquetes de café",
+"grupo": "Alimentos"
+},
+{
+"en": "handgun",
+"uno": "pistola",
+"varios": "pistolas",
+"grupo": "Otros objetos"
+},
+{
+"en": "rifle",
+"uno": "rifle",
+"varios": "rifles",
+"grupo": "Otros objetos"
+},
+{
+"en": "sword",
+"uno": "espada",
+"varios": "espadas",
+"grupo": "Otros objetos"
+},
+{
+"en": "shield",
+"uno": "escudo",
+"varios": "escudos",
+"grupo": "Otros objetos"
+},
+{
+"en": "crucifix",
+"uno": "crucifijo",
+"varios": "crucifijos",
+"grupo": "Otros objetos"
+},
+{
+"en": "gravestone",
+"uno": "lápida",
+"varios": "lápidas",
+"grupo": "Otros objetos"
+},
+{
+"en": "handcuffs",
+"uno": "esposas",
+"varios": "esposas",
+"grupo": "Otros objetos"
+},
+{
+"en": "snowman",
+"uno": "muñeco de nieve",
+"varios": "muñecos de nieve",
+"grupo": "Otros objetos"
+},
+{
+"en": "banner",
+"uno": "pancarta",
+"varios": "pancartas",
+"grupo": "Otros objetos"
+},
+{
+"en": "sign",
+"uno": "letrero",
+"varios": "letreros",
+"grupo": "Otros objetos"
 }
 ]

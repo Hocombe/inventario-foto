@@ -8,7 +8,7 @@ class Fotos(Dataset):
     def __init__(s, F): s.F = F
     def __len__(s): return len(s.F)
     def __getitem__(s, i):
-        f = s.F[i]; im = leer(f['ruta']); h, w = im.shape[:2]; c = np.array(f['cajas'], np.float32).reshape(-1, 5)
+        f = s.F[i]; im = leer(f['ruta']); h, w = im.shape[:2]; c = np.array(f['cajas'], np.float32).reshape(-1, 5) * ([1, w, h, w, h] if f.get('rel') else 1); c = c.astype(np.float32)
         k = S / max(h, w) * (random.uniform(.6, 1) if random.random() < .35 else random.uniform(1, 1.6)); H, W = round(h * k), round(w * k)
         im = cv2.resize(im, (W, H)); q = np.full((S, S, 3), 114, np.uint8)
         dx, dy = random.randint(min(0, S - W), max(0, S - W)), random.randint(min(0, S - H), max(0, S - H))
@@ -44,18 +44,22 @@ class Mixta:
     """BCE con objetivo real donde hay comprobación y con el del maestro donde no."""
     def __call__(s, p, t):
         t = torch.where(s.M, t, torch.maximum(t, s.maestro)); return torch.nn.functional.binary_cross_entropy_with_logits(p, t, reduction='none')
+VIEJO = dict(m='inv2.pt', s='invs.pt')   # los de la 1.2.0: punto de partida y maestro de las 128 de siempre
+K = 192   # clases por paso: las comprobadas en el lote y una muestra del resto
 def main():
     nombre, horas = sys.argv[1], float(sys.argv[2]); ensayo = '--ensayo' in sys.argv; B = 16; tam = sys.argv[3]; ar = [a for a in sys.argv[4:] if a != '--ensayo']; av0 = float(ar[0]) if ar else 0
     torch.manual_seed(0); random.seed(0); np.random.seed(0); torch.backends.cudnn.benchmark = True
     from ultralytics.utils.loss import v8DetectionLoss
-    D = pickle.load(open('datos.pkl', 'rb'))
+    D = pickle.load(open('datos2.pkl', 'rb'))
     if ensayo: F = [f for f in D['val'].values() if f['ruta'].startswith('val2017') and f['cajas']]
     else:
         coco128 = {l.strip() for l in open('coco128.txt')} if pathlib.Path('coco128.txt').exists() else set()
-        F = [f for f in D['train'].values() if f['cajas'] or len(f['neg']) >= 3]; F = [f for f in F if f['ruta'].split('/')[1] not in coco128]
+        F = [f for f in D['train'].values() if f['cajas'] or len(f['neg']) >= 3] + [f for f in D['val'].values() if f['ruta'].startswith('train2017') and f['cajas']]
+        hay = {f'oi/train/{x.name}' for x in pathlib.Path('fotos/oi/train').glob('*.jpg')}; F += [f for f in pickle.load(open('oi.pkl', 'rb'))['train'].values() if f['ruta'] in hay and f['cajas']]
+        F = [f for f in F if f['ruta'].split('/')[1] not in coco128]
     n = collections.Counter(c for f in F for c in {b[0] for b in f['cajas']}); rep = {c: max(1, math.sqrt(.02 * len(F) / k)) for c, k in n.items()}
     peso = [min(6, max((rep[b[0]] for b in f['cajas']), default=.4)) for f in F]
-    al = red(tam).to(DEV); ma = copy.deepcopy(al).eval().requires_grad_(False)
+    ma = red(tam).to(DEV).eval().requires_grad_(False); mv = red_vieja(tam, VIEJO[tam]).to(DEV).eval().requires_grad_(False); al = cargar(red(tam), VIEJO[tam]).to(DEV)
     if ar: al.load_state_dict(torch.load(ar[1]))
     ema = copy.deepcopy(al).eval().requires_grad_(False)
     al.args = types.SimpleNamespace(box=7.5, cls=.5, dfl=1.5, epochs=1)
@@ -67,7 +71,10 @@ def main():
     for g in grupos: grupos[g] = [p for p in grupos[g] if id(p) not in sobra]
     LR = 1e-4; opt = torch.optim.AdamW([dict(params=grupos['fondo'], lr=LR * .2, base=LR * .2), dict(params=grupos['cuello'], lr=LR, base=LR)], weight_decay=1e-4)
     P = [v8DetectionLoss(al, tal_topk=10), v8DetectionLoss(al, tal_topk=7, tal_topk2=1)]; mix = [Mixta(), Mixta()]
-    for p, m in zip(P, mix): p.bce = m
+    for p, m in zip(P, mix):
+        p.bce = m; p.nc = K; p.no = K + 4 * p.reg_max
+        for q in ('assigner', 'assigner2'):
+            if hasattr(p, q): getattr(p, q).num_classes = K
     N = 120 if ensayo else 10**9; dl = lotes(F, peso, B); D = None; gc.collect()
     al.eval()   # normalización congelada: lotes pequeños
     esc = torch.amp.GradScaler('cuda'); t0 = None; T = horas * 3600; mm = collections.deque(maxlen=200); print('fotos', len(F), flush=True); pv = [p for p in al.parameters() if p.requires_grad]
@@ -77,9 +84,14 @@ def main():
         if av >= 1: break
         for g in opt.param_groups: g['lr'] = g['base'] * min(1, (i + 1) / 300) * (.03 + .97 * (1 + math.cos(math.pi * av)) / 2)
         b = {k: v.to(DEV, non_blocking=True) for k, v in b.items()}; x = b['img'].float() / 255
+        pos = torch.zeros(NC, device=DEV); pos[b['cls'].long()] = 4; pr = pos + 2 * b['M'].amax(0) + torch.rand(NC, device=DEV); idx = pr.topk(K).indices.sort().values
+        mapa = torch.full((NC,), -1, device=DEV); mapa[idx] = torch.arange(K, device=DEV); b['cls'] = mapa[b['cls'].long()].float(); b['M'] = b['M'][:, idx]; assert (b['cls'] >= 0).all()
+        nv = int((idx < VIEJAS).sum())
         with torch.autocast('cuda'):
-            with torch.no_grad(): rm = salidas(ma, x)
-            ra = salidas(al, x)
+            with torch.no_grad():
+                rm, rv = salidas(ma, x, idx), salidas(mv, x, idx[:nv])
+                for q in (0, 1): rm[q]['scores'][:, :nv] = rv[q]['scores']
+            ra = salidas(al, x, idx)
         L = 0; det = []
         for j in (0, 1):
             mix[j].M = b['M'].bool()[:, None]; mix[j].maestro = rm[j]['scores'].float().sigmoid().permute(0, 2, 1)
@@ -94,5 +106,5 @@ def main():
         if i % (20 if ensayo else 500) == 0: print(i, f'{av:.1%}', f'{(time.time()-t0)/(i+1)*1000:.0f} ms/lote', 'caja/clase/borde', np.round(np.mean(mm, 0), 2), f'{torch.cuda.max_memory_allocated()/1e9:.1f} GB', flush=True)
         if not ensayo and i % 1000 == 999: torch.save(ema.state_dict(), f'{nombre}.tmp'); pathlib.Path(f'{nombre}.tmp').replace(f'{nombre}.pt')
     if not ensayo: torch.save(ema.state_dict(), f'{nombre}.pt')
-    import medir; R = medir.examen(ema, medir.fotos(0)[:400] if ensayo else medir.fotos(0)); medir.resumen(nombre, R); print('FIN', i, 'lotes', flush=True)
+    import medir; medir.tramos(nombre, medir.examen(ema, medir.fotos(0)[:400] if ensayo else medir.fotos(0))); print('FIN', i, 'lotes', flush=True)
 if __name__ == '__main__': main()

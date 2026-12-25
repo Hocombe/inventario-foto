@@ -5,6 +5,10 @@ const vista = $('#vista'), dlg = $('#dlg'), L = localStorage;
 const fecha = f => new Date(f).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
 const CLASES = await (await fetch('modelo/clases.json')).json();
 const POR = new Map(CLASES.flatMap(c => [[c.uno, c]]));
+const GRUPOS = [...new Set(CLASES.map(c => c.grupo))];
+const sinGrupos = () => { try { return new Set(JSON.parse(L.sinGrupos || '[]')); } catch { return new Set(); } };
+/** Pone nombre a lo encontrado y deja fuera los grupos que no se quieren contar. */
+const conNombre = cajas => { const no = sinGrupos(); return cajas.filter(b => !no.has(CLASES[b.c].grupo)).map(({ c, ...b }) => ({ ...b, n: CLASES[c].uno })); };
 const plural = (n, k) => k === 1 ? n : POR.get(n)?.varios || n;
 const color = n => { let h = 7; for (const c of n) h = (h * 31 + c.codePointAt(0)) % 360; return `hsl(${h} 90% 70%)`; };
 const ESTADOS = ['Bueno', 'Regular', 'Malo', 'Por revisar'];
@@ -40,7 +44,7 @@ function detectar(blob, fondo, alAvanzar, directo) {
   }
   progreso = alAvanzar;
   const id = nuevoId();
-  return new Promise((si, no) => { espera.set(id, { si, no }); obrero.postMessage({ id, blob, fondo, modelo: directo ? 's' : L.modelo || 'm', lado: directo || 640, compatible: L.compatible === '1', numClases: CLASES.length }, blob instanceof ImageBitmap ? [blob] : []); });
+  return new Promise((si, no) => { espera.set(id, { si, no }); obrero.postMessage({ id, blob, fondo, modelo: directo ? 's' : L.modelo || 'm', lado: directo || (fondo ? 640 : 800), compatible: L.compatible === '1' }, blob instanceof ImageBitmap ? [blob] : []); });
 }
 async function reducir(archivo, lado = 1920) {
   let b; try { b = await createImageBitmap(archivo, { imageOrientation: 'from-image' }); } catch { throw new Error('No se puede leer esa imagen. Prueba con JPG o PNG.'); }
@@ -78,6 +82,13 @@ const recuentosDe = async s => (await todos('recuentos')).filter(r => r.sitio ==
 const fotosDe = async r => (await todos('fotos')).filter(f => f.recuento === r).sort((a, b) => a.fecha.localeCompare(b.fecha));
 async function totalDe(r) { return totales(r, await fotosDe(r.id)); }
 const suma = t => Object.values(t).reduce((a, b) => a + b, 0);
+
+function verLista() {
+  abrir('<h3>Lo que reconoce</h3><input id="ql" type="text" inputmode="search" placeholder="Buscar un objeto" aria-label="Buscar un objeto"><div id="rl" style="margin:.7rem 0"></div><button data-cerrar>Cerrar</button>');
+  const p = () => { const q = sinTildes($('#ql').value.trim()), h = GRUPOS.map(g => [g, CLASES.filter(c => c.grupo === g && sinTildes(c.uno + ' ' + c.varios).includes(q)).map(c => c.uno).sort((a, b) => a.localeCompare(b, 'es'))]).filter(([, l]) => l.length);
+    $('#rl').innerHTML = h.map(([g, l]) => `<details ${q ? 'open' : ''}><summary><b>${esc(g)}</b> (${l.length})</summary><p>${l.map(esc).join(', ')}</p></details>`).join('') || '<p>No está en la lista. Puedes añadirlo a mano en cualquier foto con «Añadir los que faltan».</p>'; };
+  p(); $('#ql').oninput = p;
+}
 
 function editarSitio(s) {
   formulario(s ? 'Cambiar el sitio' : 'Nuevo sitio', campo('Nombre', 'nombre', s?.nombre, 'required maxlength="80" placeholder="Despacho 3, Estantería A…"') + campo('Nota (opcional)', 'nota', s?.nota, 'maxlength="300"'), async d => {
@@ -145,7 +156,7 @@ const frase = t => Object.entries(t).map(([n, k]) => `<span class="ficha"><span 
 /** Reconoce una foto y la guarda en un recuento. */
 async function contarFoto(archivo, recuento, titulo) {
   esperaFoto(titulo); const blob = await reducir(archivo), d = await detectar(blob, false, avance);
-  const f = { id: nuevoId(), recuento, fecha: new Date().toISOString(), umbral: 0.3, motor: d.motor, ms: d.ms, blob, cajas: d.cajas.map(({ c, ...b }) => ({ ...b, n: CLASES[c].uno })) };
+  const f = { id: nuevoId(), recuento, fecha: new Date().toISOString(), umbral: 0.3, motor: d.motor, ms: d.ms, blob, cajas: conNombre(d.cajas) };
   await guardar('fotos', f); return f;
 }
 const RAPIDOS = 'Recuentos rápidos';
@@ -210,7 +221,7 @@ const VISTAS = {
         if (!v.videoWidth) { await new Promise(r => setTimeout(r, 60)); continue; }
         try {
           const t0 = performance.now(), d = await detectar(await createImageBitmap(v), false, a => { const p = $('#fd'); if (p && a.tipo === 'descarga') p.textContent = `Cargando el reconocedor: ${(a.n / 1e6).toFixed(0)}${a.total ? ' de ' + (a.total / 1e6).toFixed(0) : ''} MB`; else if (p) p.textContent = a.tipo === 'preparando' ? 'Preparando el reconocedor… Puede tardar un poco.' : 'Buscando objetos…'; }, lado); if (!sigue()) return;
-          pistas = seguir(pistas, d.cajas.filter(b => b.p >= .3).map(({ c, ...b }) => ({ ...b, n: CLASES[c].uno }))); mostrar();
+          pistas = seguir(pistas, conNombre(d.cajas.filter(b => b.p >= .3))); mostrar();
           $('#pie').textContent = `${(1000 / (performance.now() - t0)).toLocaleString('es-ES', { maximumFractionDigits: 1 })} imágenes por segundo. La foto guardada se mira con más detalle.`;
           // Se ajusta solo a la velocidad del móvil.
           if (d.ms > 700 && ++lentas > 2 && lado > 320) { lado -= 80; lentas = 0; } else if (d.ms < 120 && lado < 640) lado += 32;
@@ -295,7 +306,7 @@ const VISTAS = {
       $('#qf').onclick = async () => { if (await preguntar('¿Quitar esta foto y lo que se contó en ella?', 'Quitar')) { await borrar('fotos', f.id); fotos.splice(act, 1); act = Math.min(act, fotos.length - 1); sel = -1; izq(); der(); } };
       $('#fondo').onclick = async () => {
         try { esperaFoto('Buscando más a fondo'); const d = await detectar(f.blob, true, avance), fijas = f.cajas.filter(b => b.fija || b.fuera), choca = b => fijas.some(o => { const w = Math.min(o.x2, b.x2) - Math.max(o.x1, b.x1), h = Math.min(o.y2, b.y2) - Math.max(o.y1, b.y1); return w > 0 && h > 0 && w * h / Math.min((o.x2 - o.x1) * (o.y2 - o.y1), (b.x2 - b.x1) * (b.y2 - b.y1)) > .6 && w * h / Math.max((o.x2 - o.x1) * (o.y2 - o.y1), (b.x2 - b.x1) * (b.y2 - b.y1)) > .4; });
-          f.cajas = [...fijas, ...d.cajas.map(({ c, ...b }) => ({ ...b, n: CLASES[c].uno })).filter(b => !choca(b))]; f.ms = d.ms; f.motor = d.motor; sel = -1; await salvar(); izq(); der(); } catch (x) { fallo(x); } finally { finEspera(); }
+          f.cajas = [...fijas, ...conNombre(d.cajas).filter(b => !choca(b))]; f.ms = d.ms; f.motor = d.motor; sel = -1; await salvar(); izq(); der(); } catch (x) { fallo(x); } finally { finEspera(); }
       };
       $('#cv').onclick = e => {
         const q = $('#cv').getBoundingClientRect(), x = (e.clientX - q.left) / q.width, y = (e.clientY - q.top) / q.height;
@@ -346,9 +357,12 @@ const VISTAS = {
   async ajustes(_, __, vale) {
     const uso = await navigator.storage?.estimate?.().catch(() => null), local = ['127.0.0.1', 'localhost'].includes(location.hostname); if (!vale()) return;
     vista.innerHTML = `<div class="cab"><h2>Ajustes</h2></div><div class="rejilla" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))"><div class="panel"><h3>Reconocimiento</h3><label class="campo"><span>Modelo</span><select id="mod"><option value="m">Preciso (43 MB)</option><option value="s">Rápido (20 MB), para móviles modestos</option></select></label><label class="fila"><input type="checkbox" id="comp" style="width:1.4rem;height:1.4rem"> Modo compatible (más lento, si algo falla)</label></div>
+    <div class="panel"><h3>Qué quieres contar</h3><p>Reconoce ${CLASES.length} tipos de objeto. Quita los grupos que no te interesen.</p>${GRUPOS.map(g => `<label class="fila"><input type="checkbox" data-g="${esc(g)}" style="width:1.4rem;height:1.4rem"> ${esc(g)} <span class="suave">(${CLASES.filter(c => c.grupo === g).length})</span></label>`).join('')}<div class="fila" style="margin-top:.7rem"><button id="gt">Contar todo</button><button id="lista">Ver la lista de objetos</button></div></div>
     <div class="panel"><h3>Tus datos</h3><p>Están solo en ${window.Android ? 'esta aplicación' : 'este navegador'}${uso?.usage ? `, y ocupan ${(uso.usage / 1e6).toFixed(0)} MB con el reconocedor` : ''}. Si ${window.Android ? 'desinstalas la aplicación o borras sus datos' : 'borras los datos del navegador'}, se pierden: guarda copias.</p><div class="fila"><button class="pri" id="copia">Guardar copia</button><label class="boton">Recuperar copia<input type="file" id="rec" accept=".json,application/json" class="oculto"></label><button id="xls">Exportar a Excel</button></div></div>
-    <div class="panel"><h3>Acerca de</h3><p>Inventario con Foto 1.2.0<br>Aplicación creada por Jose Ferreirós Ferro.</p><p>Software libre con licencia AGPL-3.0. Usa YOLOE de Ultralytics. <a href="https://github.com/Hocombe/inventario-foto" target="_blank" rel="noopener">Código fuente</a> · <a href="LICENCIAS.txt" target="_blank" rel="noopener">Ver licencias</a></p>${local ? '<button id="fin" class="mal">Cerrar la aplicación</button>' : ''}</div></div>`;
+    <div class="panel"><h3>Acerca de</h3><p>Inventario con Foto 1.3.0<br>Aplicación creada por Jose Ferreirós Ferro.</p><p>Software libre con licencia AGPL-3.0. Usa YOLOE de Ultralytics. <a href="https://github.com/Hocombe/inventario-foto" target="_blank" rel="noopener">Código fuente</a> · <a href="LICENCIAS.txt" target="_blank" rel="noopener">Ver licencias</a></p>${local ? '<button id="fin" class="mal">Cerrar la aplicación</button>' : ''}</div></div>`;
     $('#mod').value = L.modelo || 'm'; $('#mod').onchange = e => { L.modelo = e.target.value; aviso('Se usará en la próxima foto'); }; $('#comp').checked = L.compatible === '1'; $('#comp').onchange = e => { L.compatible = e.target.checked ? '1' : '0'; };
+    const gs = $$('[data-g]'); for (const c of gs) { c.checked = !sinGrupos().has(c.dataset.g); c.onchange = () => { L.sinGrupos = JSON.stringify(gs.filter(x => !x.checked).map(x => x.dataset.g)); aviso('Se aplicará a partir de ahora'); }; }
+    $('#gt').onclick = () => { for (const c of gs) c.checked = true; L.sinGrupos = '[]'; aviso('Se contará todo'); }; $('#lista').onclick = verLista;
     $('#copia').onclick = async () => { try { await bajar(await copia(), `inventario-copia-${new Date().toISOString().slice(0, 10)}.json`); } catch (e) { fallo(e); } }; $('#xls').onclick = () => excel().catch(fallo);
     $('#rec').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f && await preguntar('¿Recuperar esta copia? Añade lo que falte y sustituye lo que coincida; no borra nada más.', 'Recuperar')) try { const [a, b, , d] = await restaurar(await f.text()); aviso(`Recuperados ${a} sitios, ${b} recuentos y ${d} fichas`); pintar(); } catch (x) { fallo(x); } };
     if (local) $('#fin').onclick = async () => { if (await preguntar('¿Cerrar la aplicación?', 'Cerrar')) { await fetch('api/cierre', { method: 'POST', headers: { 'X-Inventario': '1' } }).catch(() => {}); document.body.innerHTML = '<main class="vacio"><h2>La aplicación está cerrada</h2><p>Ya puedes cerrar esta pestaña.</p></main>'; } };

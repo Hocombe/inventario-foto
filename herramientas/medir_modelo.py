@@ -21,7 +21,7 @@ for f in sorted((raiz/'images/train2017').glob('*.jpg')):
     H, W = int(np.ceil(h*k/32)*32), int(np.ceil(w*k/32)*32)
     q = np.full((H, W, 3), 114, np.uint8); r = cv2.resize(im, (round(w*k), round(h*k))); q[:r.shape[0], :r.shape[1]] = r
     y = s.run(None, {s.get_inputs()[0].name: (q[:, :, ::-1].transpose(2,0,1)[None]/255).astype(np.float32)})[0][0].T
-    p = y[:, 4:4+len(C)]; c = p.argmax(1); v = p.max(1)
+    v = y[:, 4]; c = y[:, 5].astype(int)
     B = np.c_[y[:,0]-y[:,2]/2, y[:,1]-y[:,3]/2, y[:,0]+y[:,2]/2, y[:,1]+y[:,3]/2]/k
     lab = raiz/'labels/train2017'/(f.stem+'.txt'); G=[]
     if lab.exists():
