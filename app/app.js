@@ -1,4 +1,7 @@
 import { todos, uno, guardar, borrar, nuevoId, cuenta, totales, comparar, sinTildes, copia, restaurar } from './datos.js';
+import { Radar, ALTO, temblor } from './velocidad.js';
+import { especies, interpretar } from './especies.js';
+import { zip } from './zip.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const vista = $('#vista'), dlg = $('#dlg'), L = localStorage;
@@ -9,8 +12,22 @@ const GRUPOS = [...new Set(CLASES.map(c => c.grupo))];
 const sinGrupos = () => { try { return new Set(JSON.parse(L.sinGrupos || '[]')); } catch { return new Set(); } };
 /** Pone nombre a lo encontrado y deja fuera los grupos que no se quieren contar. */
 const conNombre = cajas => { const no = sinGrupos(); return cajas.filter(b => !no.has(CLASES[b.c].grupo)).map(({ c, ...b }) => ({ ...b, n: CLASES[c].uno })); };
-const plural = (n, k) => k === 1 ? n : POR.get(n)?.varios || n;
+const enPlural = n => /\s|[sx]$/.test(n) ? n : /[aeiouáéó]$/i.test(n) ? n + 's' : /z$/.test(n) ? n.slice(0, -1) + 'ces' : /ón$/.test(n) ? n.slice(0, -2) + 'ones' : n + 'es';
+const plural = (n, k) => k === 1 ? n : POR.get(n)?.varios || enPlural(n);
 const color = n => { let h = 7; for (const c of n) h = (h * 31 + c.codePointAt(0)) % 360; return `hsl(${h} 90% 70%)`; };
+const VEHICULOS = new Set('coche,camioneta,furgoneta,camión,autobús,ambulancia,motocicleta,escúter,tractor,excavadora'.split(','));
+const FRUTAS = new Set('manzana,naranja,plátano,limón,lima,pera,melocotón,fresa,frambuesa,arándano,cereza,racimo de uvas,sandía,melón,piña,mango,kiwi,coco,granada,pomelo,higo,aguacate'.split(','));
+const VERDE = new Set('planta,flor,ramo de flores,árbol,palmera,seta'.split(','));
+const esAnimal = n => POR.get(n)?.grupo === 'Personas y animales' && n !== 'persona' && n !== 'concha';
+const vivo = n => esAnimal(n) || VERDE.has(n) || FRUTAS.has(n);
+/** Suma por familias: «14 vehículos» aunque sean coches, furgonetas y motos. */
+function familias(t) {
+  const c = f => Object.entries(t).reduce((a, [n, k]) => a + (f(n) ? k : 0), 0), s = suma(t), v = [[c(n => n === 'persona'), 'persona', 'personas'], [c(n => VEHICULOS.has(n)), 'vehículo', 'vehículos'], [c(esAnimal), 'animal', 'animales'], [c(n => FRUTAS.has(n)), 'fruta', 'frutas']].filter(([k]) => k);
+  return s > 1 && v.length ? `<p class="familias">${v.map(([k, a, b]) => `<b>${k}</b> ${k === 1 ? a : b}`).join(' · ')} · <b>${s}</b> en total</p>` : '';
+}
+/** Seguridad a partir de la cual el contador de iguales acierta más. Se traslada a la escala de la barra de cada foto. */
+const CORTE_IGUALES = .25;
+const enEscala = p => p < CORTE_IGUALES ? .3 * p / CORTE_IGUALES : .3 + .7 * (p - CORTE_IGUALES) / (1 - CORTE_IGUALES);
 const ESTADOS = ['Bueno', 'Regular', 'Malo', 'Por revisar'];
 
 let tAviso; function aviso(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), 4000); }
@@ -34,7 +51,9 @@ const LISTA = `<datalist id="nombres">${CLASES.map(c => `<option value="${esc(c.
 
 // ---------- detector ----------
 let obrero, espera = new Map(), progreso = () => {};
-function detectar(blob, fondo, alAvanzar, directo) {
+const contarIguales = (blob, caja, alAvanzar, mas = {}) => detectar(blob, false, alAvanzar, mas.directo, { tarea: 'iguales', caja, ...mas });
+const queEspecie = (blob, caja, alAvanzar) => detectar(blob, false, alAvanzar, false, { tarea: 'especies', caja });
+function detectar(blob, fondo, alAvanzar, directo, mas) {
   if (!obrero) {
     obrero = new Worker('detector.js', { type: 'module' });
     obrero.onmessage = ({ data: d }) => {
@@ -44,7 +63,7 @@ function detectar(blob, fondo, alAvanzar, directo) {
   }
   progreso = alAvanzar;
   const id = nuevoId();
-  return new Promise((si, no) => { espera.set(id, { si, no }); obrero.postMessage({ id, blob, fondo, modelo: directo ? 's' : L.modelo || 'm', lado: directo || (fondo ? 640 : 800), compatible: L.compatible === '1' }, blob instanceof ImageBitmap ? [blob] : []); });
+  return new Promise((si, no) => { espera.set(id, { si, no }); obrero.postMessage({ id, blob, fondo, modelo: directo ? 's' : L.modelo || 'm', lado: directo || (fondo ? 640 : 800), compatible: L.compatible === '1', ...mas }, blob instanceof ImageBitmap ? [blob] : []); });
 }
 async function reducir(archivo, lado = 1920) {
   let b; try { b = await createImageBitmap(archivo, { imageOrientation: 'from-image' }); } catch { throw new Error('No se puede leer esa imagen. Prueba con JPG o PNG.'); }
@@ -146,26 +165,60 @@ function leerCodigo(fin) {
 function marcos(c, ancho, alto, cajas) {
   const e = devicePixelRatio || 1, em = parseFloat(getComputedStyle(document.documentElement).fontSize) * e; c.width = ancho * e; c.height = alto * e;
   const g = c.getContext('2d'); g.font = `700 ${em * .85}px system-ui,sans-serif`; g.textBaseline = 'middle';
+  let num = 0; const pt = Math.max(em * .62, Math.min(em * .95, c.width * .02));
   for (const [b, el] of cajas) {
+    if (b.igual && !el) { // Los iguales llevan un punto numerado: se repasan mejor que con recuadros.
+      const x = (b.x1 + b.x2) / 2 * c.width, y = (b.y1 + b.y2) / 2 * c.height, r = Math.min(pt, Math.max(4 * e, Math.min(b.x2 - b.x1, (b.y2 - b.y1) * c.height / c.width) * c.width * .45)); num++;
+      g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = color(b.n); g.fill(); g.lineWidth = 1.5 * e; g.strokeStyle = '#000'; g.stroke();
+      if (r > em * .4) { g.save(); g.font = `700 ${r * (num > 99 ? .85 : 1.1)}px system-ui,sans-serif`; g.textAlign = 'center'; g.fillStyle = '#000'; g.fillText(num, x, y + r * .06); g.restore(); } continue;
+    }
     const x = b.x1 * c.width, y = b.y1 * c.height, w = (b.x2 - b.x1) * c.width, h = (b.y2 - b.y1) * c.height, col = color(b.n);
     g.lineWidth = (el ? 5 : 2.5) * e; g.strokeStyle = '#000'; g.strokeRect(x - e, y - e, w + 2 * e, h + 2 * e); g.strokeStyle = el ? '#fff' : col; g.strokeRect(x, y, w, h);
-    const tw = g.measureText(b.n).width + em * .5; if (el || w > tw * .7) { const ty = Math.max(0, y); g.fillStyle = col; g.fillRect(x, ty, tw, em * 1.2); g.fillStyle = '#000'; g.fillText(b.n, x + em * .25, ty + em * .62); }
+    const tx = b.t || b.n, tw = g.measureText(tx).width + em * .5; if (!b.mudo && (el || b.t || w > tw * .7)) { const ty = Math.max(0, y); g.fillStyle = col; g.fillRect(x, ty, tw, em * 1.2); g.fillStyle = '#000'; g.fillText(tx, x + em * .25, ty + em * .62); }
   }
 }
 const frase = t => Object.entries(t).map(([n, k]) => `<span class="ficha"><span class="punto" style="background:${color(n)}"></span><b>${k}</b> ${esc(plural(n, k))}</span>`).join('');
 /** Reconoce una foto y la guarda en un recuento. */
-async function contarFoto(archivo, recuento, titulo) {
+async function contarFoto(archivo, recuento, titulo, mas) {
   esperaFoto(titulo); const blob = await reducir(archivo), d = await detectar(blob, false, avance);
   const f = { id: nuevoId(), recuento, fecha: new Date().toISOString(), umbral: 0.3, motor: d.motor, ms: d.ms, blob, cajas: conNombre(d.cajas) };
+  if (mas?.igual) { const q = await contarIguales(blob, mas.igual, avance); ponerIguales(f, nombreEn(f, mas.igual) || mas.nombre || 'objeto', q.cajas); f.ms += q.ms; }
+  if (mas?.especie) f.cajas = [...f.cajas.filter(b => solapa(b, mas.especie) < .5), mas.especie];
   await guardar('fotos', f); return f;
 }
+const cruza = (a, b) => { const x = (a.x1 + a.x2) / 2, y = (a.y1 + a.y2) / 2, k = Math.sqrt((a.x2 - a.x1) * (a.y2 - a.y1) / Math.max(1e-9, (b.x2 - b.x1) * (b.y2 - b.y1))); return x > b.x1 && x < b.x2 && y > b.y1 && y < b.y2 && k > .4 && k < 2.5; };
+/** Pone en la foto los iguales encontrados, sin contar dos veces lo que ya estaba. */
+function ponerIguales(f, nombre, cajas) {
+  const nuevas = cajas.map(b => ({ ...b, p: enEscala(b.p), n: nombre, igual: true })).filter(b => b.p > .1), seguras = nuevas.filter(b => b.p >= f.umbral);
+  const fuera = f.cajas.filter(b => b.fuera);
+  f.cajas = [...f.cajas.filter(b => b.fuera || (b.n !== nombre && (b.fija || !seguras.some(q => cruza(b, q))))), ...nuevas.filter(b => !fuera.some(q => q.n === nombre && solapa(b, q) > .5))];
+  return seguras.length;
+}
+/** Se hace solo si la persona lo pide: en escenas corrientes añade de más. Con muchos objetos del mismo tipo, usa los más claros de ejemplo y busca los que el reconocedor se ha dejado. */
+const MIN_IGUALES = 5;
+const completable = f => { if (f.cajas.some(b => b.igual)) return ''; const t = suma1(f.cajas.filter(b => cuenta(b, f)).map(b => VEHICULOS.has(b.n) ? { n: 'vehículo' } : b)), [n, k] = Object.entries(t).sort((a, b) => b[1] - a[1])[0] || []; return k >= MIN_IGUALES ? plural(n, k) : ''; };
+async function completar(f, alAvanzar) {
+  if (f.cajas.some(b => b.igual)) return 0;
+  const g = new Map(), lado = b => Math.sqrt((b.x2 - b.x1) * (b.y2 - b.y1)), dentro = (q, z) => { const x = (q.x1 + q.x2) / 2, y = (q.y1 + q.y2) / 2; return x > z.x1 && x < z.x2 && y > z.y1 && y < z.y2; };
+  for (const b of f.cajas) if (cuenta(b, f)) { const k = VEHICULOS.has(b.n) ? 'vehículo' : b.n; g.set(k, [...g.get(k) || [], b]); }
+  let mas = 0;
+  for (const u of [...g.values()].filter(u => u.length >= MIN_IGUALES).sort((a, b) => b.length - a.length).slice(0, 1)) {
+    const md = u.map(lado).sort((a, b) => a - b)[u.length >> 1], ej = u.filter(b => lado(b) > md / 1.4 && lado(b) < md * 1.4).sort((a, b) => b.p - a.p).slice(0, 3), V = [];
+    for (const e of ej) { const d = await contarIguales(f.blob, e, alAvanzar); f.ms += d.ms; V.push(d.cajas.filter(q => enEscala(q.p) >= .3 && !u.some(z => dentro(q, z)))); }
+    if (!V.length) continue; const nuevas = V.sort((a, b) => a.length - b.length)[V.length >> 1], n = Object.entries(suma1(u)).sort((a, b) => b[1] - a[1])[0][0];
+    f.cajas.push(...nuevas.filter(q => !f.cajas.some(z => z.fuera && z.n === n && dentro(q, z))).map(q => ({ ...q, p: enEscala(q.p), n, igual: true, auto: true }))); mas += nuevas.length;
+  }
+  return mas;
+}
+const suma1 = u => u.reduce((a, b) => (a[b.n] = (a[b.n] || 0) + 1, a), {});
+const nombreEn = (f, c) => f.cajas.filter(b => cuenta(b, f)).map(b => [solapa(b, c), b.n]).sort((a, b) => b[0] - a[0]).find(([v]) => v > .35)?.[1];
 const RAPIDOS = 'Recuentos rápidos';
-async function fotoRapida(archivos) {
+async function fotoRapida(archivos, mas) {
   if (!archivos.length) return; let r;
   try {
     let s = (await todos('sitios')).find(x => x.nombre === RAPIDOS); if (!s) { s = { id: nuevoId(), nombre: RAPIDOS, creado: new Date().toISOString(), nota: 'Lo que cuentas sin elegir sitio. Puedes moverlo desde cada recuento.' }; await guardar('sitios', s); }
     r = { id: nuevoId(), sitio: s.id, fecha: new Date().toISOString(), ajustes: {} }; await guardar('recuentos', r);
-    for (let i = 0; i < archivos.length; i++) await contarFoto(archivos[i], r.id, archivos.length > 1 ? `Foto ${i + 1} de ${archivos.length}` : 'Contando objetos');
+    for (let i = 0; i < archivos.length; i++) await contarFoto(archivos[i], r.id, archivos.length > 1 ? `Foto ${i + 1} de ${archivos.length}` : 'Contando objetos', mas);
     navigator.storage?.persist?.();
   } catch (x) { if (r && !(await fotosDe(r.id)).length) await quitarRecuento(r.id); fallo(x); r = r && await uno('recuentos', r.id); } finally { finEspera(); }
   if (r) ir('recuento/' + r.id);
@@ -181,31 +234,79 @@ export function seguir(pistas, vistas) {
   return [...pistas.filter(t => t.faltas <= (t.veces > 1 ? 2 : 0)), ...libres.map(d => ({ ...d, veces: 1, faltas: 0 }))];
 }
 
+const MODOS = {
+  contar: ['Contar', '¿Qué quieres contar?', 'Enciende la cámara y apunta, o haz una foto.'],
+  iguales: ['Iguales', 'Contar muchos iguales', 'Para tornillos, fruta, latas, ropa… Enciende la cámara y rodea uno con el dedo.'],
+  especie: ['Especie', '¿Qué animal o planta es?', 'Enciende la cámara y apunta de cerca a un animal, una planta, un pez o una seta.'],
+  velocidad: ['Velocidad', '¿A qué velocidad va?', 'Para coches, personas, bicicletas y animales. Apoya el móvil o sujétalo quieto, y mejor de lado.'],
+};
 // ---------- vistas ----------
 const VISTAS = {
   async camara(_, __, vale) {
     vista.innerHTML = `<div class="lienzo directo oculto" id="caja"><video id="vivo" playsinline muted></video><canvas id="cv"></canvas></div>
-    <div id="ahora" class="panel vacio"><h2>¿Qué quieres contar?</h2><p>Enciende la cámara y apunta, o haz una foto.</p></div>
+    <div id="modos" class="fila" role="group" aria-label="Qué hacer con la cámara">${Object.entries(MODOS).map(([k, [t]]) => `<button data-modo="${k}">${t}</button>`).join('')}</div><div id="ahora" class="panel vacio"></div>
     <div class="fila mandos"><button class="pri" id="enc">Encender la cámara</button><label class="boton" id="lf">Hacer foto<input type="file" accept="image/*" capture="environment" id="cam" class="oculto"></label><label class="boton" id="lg">Elegir foto<input type="file" accept="image/*" multiple id="gal" class="oculto"></label></div><p class="suave" id="pie">Las imágenes no salen de este dispositivo.</p>`;
-    const raiz = document.documentElement; let toque = null, claves = '', flujo = null, viva = 0, solo = '', pistas = [], lado = 480;
+    const raiz = document.documentElement; let toque = null, claves = '', flujo = null, viva = 0, solo = '', pistas = [], lado = 480, modo = MODOS[L.modo] ? L.modo : 'contar', ej = null, extra = null, radar = null, gris = null, medias = [], ultima = null;
     const v = $('#vivo'), ahora = $('#ahora'), enc = $('#enc');
     const apagar = () => { viva++; flujo?.getTracks().forEach(t => t.stop()); flujo = null; pistas = []; v.srcObject = null; raiz.classList.remove('envivo'); };
     // La caja toma la forma exacta de la imagen: así llena la pantalla y los marcos cuadran, también al girar el móvil.
     v.onresize = () => { if (v.videoWidth) $('#caja').style.setProperty('--r', v.videoWidth / v.videoHeight); };
-    const reposo = () => { apagar(); $('#caja').classList.add('oculto'); $('#lf').classList.remove('oculto'); $('#lg').classList.remove('oculto'); $('#foto')?.remove(); enc.textContent = 'Encender la cámara'; enc.classList.add('pri'); $('.mandos').before(ahora); ahora.className = 'panel vacio'; ahora.innerHTML = '<h2>¿Qué quieres contar?</h2><p>Enciende la cámara y apunta, o haz una foto.</p>'; $('#pie').textContent = 'Las imágenes no salen de este dispositivo.'; };
+    const reposo = () => { apagar(); $('#caja').classList.add('oculto'); $('#lf').classList.remove('oculto'); $('#lg').classList.remove('oculto'); $('#foto')?.remove(); enc.textContent = 'Encender la cámara'; enc.classList.add('pri'); $('.mandos').before(ahora); ahora.className = 'panel vacio'; ahora.innerHTML = `<h2>${MODOS[modo][1]}</h2><p>${MODOS[modo][2]}</p>`; $('#pie').textContent = 'Las imágenes no salen de este dispositivo.'; };
     const mostrar = () => {
       const fijas = pistas.filter(t => t.veces > 1), t = totales({}, [{ umbral: 0, cajas: fijas }]); if (solo && !t[solo]) t[solo] = 0;
       marcos($('#cv'), v.clientWidth, v.clientHeight, fijas.filter(b => !solo || b.n === solo).map(b => [b, false]));
-      const e = Object.entries(t), k = JSON.stringify([solo, e.map(([n]) => n)]);
+      const e = Object.entries(t), k = JSON.stringify([solo, e.map(([n]) => n), !!familias(t)]);
       // Si los objetos son los mismos solo cambian los números: así se puede deslizar y tocar la lista sin que salte.
-      if (k === claves && $('[data-n]', ahora)) { for (const b of $$('[data-n]', ahora)) { const n = b.dataset.n; $('b', b).textContent = t[n]; $('.nom', b).textContent = plural(n, t[n]); } if (solo) { $('.grande b', ahora).textContent = t[solo]; $('.grande span', ahora).textContent = plural(solo, t[solo]); } return; }
+      if (k === claves && $('[data-n]', ahora)) { for (const b of $$('[data-n]', ahora)) { const n = b.dataset.n; $('b', b).textContent = t[n]; $('.nom', b).textContent = plural(n, t[n]); } const fa = $('.familias', ahora); if (fa) fa.outerHTML = familias(t) || '<p class="familias"></p>'; if (solo) { $('.grande b', ahora).textContent = t[solo]; $('.grande span', ahora).textContent = plural(solo, t[solo]); } return; }
       claves = k;
-      ahora.innerHTML = e.length ? (solo ? `<p class="grande"><b>${t[solo]}</b> <span>${esc(plural(solo, t[solo]))}</span></p>` : '') + `<div class="fila">${e.map(([n, k]) => `<button data-n="${esc(n)}" class="${solo === n ? 'on' : ''}"><span class="punto" style="background:${color(n)}"></span><b>${k}</b> <span class="nom">${esc(plural(n, k))}</span></button>`).join('')}</div><p class="suave">${solo ? 'Toca otra vez para ver todo.' : 'Toca uno para contar solo ese.'}</p>` : '<p>Buscando objetos…</p>';
+      ahora.innerHTML = e.length ? (solo ? '' : familias(t)) + (solo ? `<p class="grande"><b>${t[solo]}</b> <span>${esc(plural(solo, t[solo]))}</span></p>` : '') + `<div class="fila">${e.map(([n, k]) => `<button data-n="${esc(n)}" class="${solo === n ? 'on' : ''}"><span class="punto" style="background:${color(n)}"></span><b>${k}</b> <span class="nom">${esc(plural(n, k))}</span></button>`).join('')}</div><p class="suave">${solo ? 'Toca otra vez para ver todo.' : 'Toca uno para contar solo ese.'}</p>` : '<p>No veo nada que conozca. Acércate, o prueba con <b>Iguales</b>.</p>';
     };
     ahora.onpointerdown = e => { const b = e.target.closest('[data-n]'); toque = b && { n: b.dataset.n, x: e.clientX, y: e.clientY }; };
     ahora.onpointercancel = () => { toque = null; };
     ahora.onpointerup = e => { const q = toque; toque = null; if (q && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) { solo = solo === q.n ? '' : q.n; mostrar(); } };
     ahora.onkeydown = e => { const b = (e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-n]'); if (b) { e.preventDefault(); solo = solo === b.dataset.n ? '' : b.dataset.n; mostrar(); } };
+    const limpiar = () => { ej = extra = radar = gris = ultima = null; pistas = []; medias = []; solo = ''; claves = ''; marcos($('#cv'), v.clientWidth, v.clientHeight, []); $('#caja').classList.toggle('rodear', modo === 'iguales'); };
+    const cambiar = m => { modo = L.modo = m; for (const b of $$('[data-modo]')) { b.classList.toggle('on', b.dataset.modo === m); b.setAttribute('aria-pressed', b.dataset.modo === m); } limpiar(); if (flujo) ahora.innerHTML = m === 'iguales' ? RODEA : '<p id="fd">Un momento…</p>'; else reposo(); };
+    const RODEA = '<p><b>Rodea con el dedo uno entero.</b> Contaré los que sean iguales.</p>';
+    // Rodear un objeto en directo: la imagen se para mientras se dibuja, para que el recuadro caiga donde toca.
+    let ini = null, trazo = null; const caja = $('#caja'), en = e => { const q = v.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - q.left) / q.width)), Math.min(1, Math.max(0, (e.clientY - q.top) / q.height))]; };
+    caja.onpointerdown = e => { if (modo !== 'iguales' || !flujo || !v.videoWidth) return; v.pause(); ej = null; ini = en(e); caja.setPointerCapture(e.pointerId); };
+    caja.onpointermove = e => { if (!ini) return; const [x, y] = en(e); trazo = { n: 'este', p: 1, x1: Math.min(x, ini[0]), x2: Math.max(x, ini[0]), y1: Math.min(y, ini[1]), y2: Math.max(y, ini[1]) }; marcos($('#cv'), v.clientWidth, v.clientHeight, [[trazo, true]]); };
+    caja.onpointerup = caja.onpointercancel = async e => {
+      if (!ini) return; const t = trazo; ini = trazo = null; const vale = e.type === 'pointerup' && t && (t.x2 - t.x1) * v.clientWidth > 6 && (t.y2 - t.y1) * v.clientHeight > 6;
+      if (vale) { medias = []; pistas = []; ej = { clave: nuevoId(), caja: t, primera: await createImageBitmap(v) }; ahora.innerHTML = '<p id="fd">Buscando los iguales…</p>'; } else { limpiar(); ahora.innerHTML = RODEA; }
+      v.play().catch(() => {});
+    };
+    const pinta = lista => marcos($('#cv'), v.clientWidth, v.clientHeight, lista);
+    const gc = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const chico = () => { const W = 128, H = Math.max(16, Math.round(128 * v.videoHeight / v.videoWidth)); gc.canvas.width = W; gc.canvas.height = H; gc.drawImage(v, 0, 0, W, H); const d = gc.getImageData(0, 0, W, H).data, g = new Float32Array(W * H); for (let i = 0; i < g.length; i++) g[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11; return { g, W, H }; };
+    /** Una vuelta de cámara en cada modo. Devuelve lo que tardó el reconocedor. */
+    const PASO = {
+      async contar(av) { const d = await detectar(await createImageBitmap(v), false, av, lado); if (modo !== 'contar') return d; pistas = seguir(pistas, conNombre(d.cajas.filter(b => b.p >= .3))); mostrar(); return d; },
+      async iguales(av) {
+        if (!ej) { await new Promise(r => setTimeout(r, 120)); return null; }
+        const m = ej, im = m.primera || await createImageBitmap(v); m.primera = null; const d = await contarIguales(im, m.caja, av, { directo: 640, clave: m.clave }); if (m !== ej || modo !== 'iguales') return d;
+        pistas = d.cajas.filter(b => b.p >= CORTE_IGUALES).map(b => ({ ...b, n: 'igual', igual: true })); medias.push(pistas.length); if (medias.length > 7) medias.shift();
+        const k = [...medias].sort((a, b) => a - b)[medias.length >> 1], chicos = pistas.length && Math.sqrt((pistas[0].x2 - pistas[0].x1) * (pistas[0].y2 - pistas[0].y1)) < .025; pinta(pistas.map(b => [b, false]));
+        ahora.innerHTML = `<p class="grande"><b>${k}</b> <span>${k === 1 ? 'igual' : 'iguales'}</span></p><p class="suave">${chicos ? 'Son muy pequeños: acércate o haz la foto, que mira con más detalle.' : 'Rodea otro para cambiar de objeto. La foto cuenta con más detalle.'}</p>`; return d;
+      },
+      async especie(av) {
+        const bm = await createImageBitmap(v), copia = await createImageBitmap(bm), d = await detectar(bm, false, av, 480); if (modo !== 'especie') { copia.close(); return d; }
+        const c = conNombre(d.cajas.filter(b => b.p >= .25)).filter(b => vivo(b.n)).sort((a, b) => peso(b) - peso(a))[0], q = await queEspecie(copia, c, av), E = await especies(); if (modo !== 'especie') return d;
+        medias.push(new Map(q.especies)); if (medias.length > 4) medias.shift(); const m = new Map(); for (const x of medias) for (const [i, p] of x) m.set(i, (m.get(i) || 0) + p / medias.length);
+        const r = interpretar([...m].sort((a, b) => b[1] - a[1]), E), W = v.videoWidth, H = v.videoHeight, l = Math.min(W, H), z = c || { x1: .5 - l / W / 2, x2: .5 + l / W / 2, y1: .5 - l / H / 2, y2: .5 + l / H / 2 };
+        extra = r.nivel === 'duda' || !c ? null : { ...c, n: r.titulo, p: 1, fija: true }; pinta([[{ ...z, n: r.titulo, mudo: true }, false]]);
+        ahora.innerHTML = `<p class="grande"><span><b class="nombre">${esc(r.titulo)}</b></span></p><p>${r.sci ? `<i>${esc(r.sci)}</i> · ` : ''}${r.nivel === 'duda' ? 'Acércate más o cambia de ángulo.' : `seguridad ${Math.round(r.seguridad * 100)} %`}</p>${r.otras.length ? `<p class="suave">${r.nivel === 'especie' ? 'O quizá' : 'Se parece a'}: ${r.otras.map(e => esc(e.es || e.sci)).join(', ')}.</p>` : ''}${r.comer ? '<p class="suave">No lo uses para decidir si algo se puede comer.</p>' : ''}`; return { ...d, ms: d.ms + q.ms };
+      },
+      async velocidad(av) {
+        const t = performance.now(), g = chico(), d = await detectar(await createImageBitmap(v), false, av, lado); if (modo !== 'velocidad') return d;
+        radar ||= new Radar(); const b = conNombre(d.cajas.filter(b => b.p >= .3)).filter(b => ALTO[b.n]), mano = gris?.W === g.W && gris.H === g.H ? temblor(gris.g, g.g, g.W, g.H, [...b, ...radar.pistas]) : { x: 0, y: 0 }; gris = g; if (mano.brusco) { radar = new Radar(); ultima = null; }
+        const ps = radar.mirar(b, t, v.videoWidth / v.videoHeight, mano).filter(p => !p.faltas && p.veces > 1), km = p => p.kmh == null ? null : p.quieto ? 0 : Math.round(p.kmh); pinta(ps.map(p => [{ ...p, t: km(p) ? `${km(p)} km/h` : p.n }, false]));
+        const mov = ps.filter(p => km(p)).sort((a, b) => b.kmh - a.kmh), pq = ps.filter(p => km(p) === 0).length; if (mov[0]) ultima = { t, n: mov[0].n, k: km(mov[0]) }; else if (ultima && t - ultima.t > 4000) ultima = null;
+        ahora.innerHTML = mano.brusco ? '<p><b>Sujeta el móvil quieto</b> para poder medir.</p>' : mov.length ? `<p class="grande"><b>${km(mov[0])}</b> <span>km/h, ${esc(mov[0].n)}${mov[0].fiable ? '' : ' (poco seguro)'}</span></p>${mov.length > 1 ? `<div class="fila">${mov.slice(1, 6).map(p => `<span class="ficha">${esc(p.n)} <b>${km(p)}</b> km/h</span>`).join('')}</div>` : ''}<p class="suave">Aproximada: supone el tamaño normal de cada objeto.</p>` : ultima ? `<p class="grande"><b>${ultima.k}</b> <span>km/h, ${esc(ultima.n)}</span></p><p class="suave">Última medida.</p>` : `<p>${ps.length ? pq ? 'Lo que veo está parado.' : 'Midiendo…' : 'Apunta a un coche, una persona, una bicicleta o un animal que se mueva.'}</p>`; return d;
+      },
+    };
+    const peso = b => b.p * Math.sqrt((b.x2 - b.x1) * (b.y2 - b.y1)) * (1 - Math.min(.7, Math.hypot((b.x1 + b.x2) / 2 - .5, (b.y1 + b.y2) / 2 - .5)));
     const encender = async () => {
       const mia = ++viva, sigue = () => mia === viva && vale(); enc.disabled = true;
       try {
@@ -215,13 +316,12 @@ const VISTAS = {
       } catch (e) { enc.disabled = false; if (!sigue()) return; reposo(); L.camara = '0'; ahora.innerHTML = `<h2>No puedo encender la cámara</h2><p>${e?.name === 'NotAllowedError' ? 'Falta el permiso. Dalo en los ajustes del móvil o del navegador.' : e?.name === 'NotReadableError' ? 'La está usando otra aplicación.' : 'Este dispositivo no la ofrece en directo.'} Mientras, puedes usar <b>Hacer foto</b>.</p>`; return; }
       enc.disabled = false; L.camara = '1'; raiz.classList.add('envivo'); scrollTo(0, 0); $('#caja').classList.remove('oculto'); $('#lf').classList.add('oculto'); $('#lg').classList.add('oculto'); enc.textContent = 'Apagar'; enc.classList.remove('pri'); $('.mandos').after(ahora); ahora.className = 'panel';
       enc.insertAdjacentHTML('beforebegin', '<button class="pri" id="foto">Hacer foto y guardar</button>');
-      $('#foto').onclick = async () => { if (!v.videoWidth) return; const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); reposo(); c.toBlob(b => b ? fotoRapida([b]) : aviso('No se pudo hacer la foto'), 'image/jpeg', .92); };
-      ahora.innerHTML = '<p id="fd">Preparando el reconocedor…</p>'; let lentas = 0;
+      $('#foto').onclick = async () => { if (!v.videoWidth) return; const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); const mas = modo === 'iguales' && pistas.length ? { igual: { ...pistas[0], n: undefined } } : modo === 'especie' && extra ? { especie: extra } : undefined; reposo(); c.toBlob(b => b ? fotoRapida([b], mas) : aviso('No se pudo hacer la foto'), 'image/jpeg', .92); };
+      limpiar(); ahora.innerHTML = modo === 'iguales' ? RODEA : '<p id="fd">Preparando el reconocedor…</p>'; let lentas = 0;
       while (sigue()) {
         if (!v.videoWidth) { await new Promise(r => setTimeout(r, 60)); continue; }
         try {
-          const t0 = performance.now(), d = await detectar(await createImageBitmap(v), false, a => { const p = $('#fd'); if (p && a.tipo === 'descarga') p.textContent = `Cargando el reconocedor: ${(a.n / 1e6).toFixed(0)}${a.total ? ' de ' + (a.total / 1e6).toFixed(0) : ''} MB`; else if (p) p.textContent = a.tipo === 'preparando' ? 'Preparando el reconocedor… Puede tardar un poco.' : 'Buscando objetos…'; }, lado); if (!sigue()) return;
-          pistas = seguir(pistas, conNombre(d.cajas.filter(b => b.p >= .3))); mostrar();
+          const t0 = performance.now(), d = await PASO[modo](a => { const p = $('#fd'); if (p && a.tipo === 'descarga') p.textContent = `Cargando el reconocedor: ${(a.n / 1e6).toFixed(0)}${a.total ? ' de ' + (a.total / 1e6).toFixed(0) : ''} MB`; else if (p) p.textContent = a.tipo === 'preparando' ? 'Preparando el reconocedor… Puede tardar un poco.' : 'Buscando objetos…'; }); if (!d) continue;
           $('#pie').textContent = `${(1000 / (performance.now() - t0)).toLocaleString('es-ES', { maximumFractionDigits: 1 })} imágenes por segundo. La foto guardada se mira con más detalle.`;
           // Se ajusta solo a la velocidad del móvil.
           if (d.ms > 700 && ++lentas > 2 && lado > 320) { lado -= 80; lentas = 0; } else if (d.ms < 120 && lado < 640) lado += 32;
@@ -233,7 +333,7 @@ const VISTAS = {
     $('#cam').onchange = $('#gal').onchange = e => { const a = [...e.target.files]; e.target.value = ''; fotoRapida(a); };
     const oculta = () => { if (document.hidden && flujo) { apagar(); viva = -1e9; } else if (!document.hidden && viva < 0) { viva = 0; $('#foto')?.remove(); encender(); } };
     document.addEventListener('visibilitychange', oculta); alSalir = () => { document.removeEventListener('visibilitychange', oculta); apagar(); };
-    if (L.camara === '1') encender();
+    for (const b of $$('[data-modo]')) b.onclick = () => cambiar(b.dataset.modo); cambiar(modo); if (L.camara === '1') encender();
   },
   async sitios(_, __, vale) {
     const [ss, rr, ff] = await Promise.all([todos('sitios'), todos('recuentos'), todos('fotos')]);
@@ -273,7 +373,7 @@ const VISTAS = {
   async recuento(id, _, vale) {
     const r = await uno('recuentos', id); if (!r) return ir('sitios');
     const s = await uno('sitios', r.sitio), fotos = await fotosDe(id), ss = await todos('sitios'); if (!vale()) return;
-    let act = fotos.length - 1, sel = -1, modo = false, solo = '', ultimo = 'silla';
+    let act = fotos.length - 1, sel = -1, modo = false, rodea = false, antes = null, solo = '', ultimo = 'silla';
     const src = new Map(), U = f => src.get(f.id) || (src.set(f.id, url(f.blob)), src.get(f.id));
     const total = () => totales(r, fotos), salvar = () => guardar('fotos', fotos[act]).catch(fallo);
     vista.innerHTML = `<div class="cab"><button id="volver">‹ ${esc(s?.nombre || 'Volver')}</button><h2>Recuento</h2><button id="del" class="mal">Eliminar recuento</button></div><p class="suave">${fecha(r.fecha)} · Se guarda solo</p>
@@ -299,35 +399,62 @@ const VISTAS = {
       const f = fotos[act], z = $('#izq'); if (!f) { z.innerHTML = '<div class="panel vacio"><h3>Haz la primera foto</h3><p>Mejor de frente, con luz y sin objetos tapados. Si haces varias, procura que no se vea lo mismo dos veces: se contaría doble.</p></div>'; return; }
       z.innerHTML = `<div class="tira">${fotos.map((x, i) => `<button data-i="${i}" class="${i === act ? 'on' : ''}" aria-label="Foto ${i + 1}"><img src="${U(x)}" alt=""></button>`).join('')}</div><div class="lienzo"><img id="im" src="${U(f)}" alt="Foto con los objetos encontrados"><canvas id="cv"></canvas></div><div id="sel" class="panel" style="margin-top:.7rem"></div>
       <div class="panel"><label class="campo"><span>¿Cuánto quieres que proponga?</span><input type="range" id="um" min="0.12" max="0.7" step="0.01" value="${(0.82 - f.umbral).toFixed(2)}"></label><div class="fila" style="justify-content:space-between"><small>Solo lo seguro</small><small>Todo lo posible</small></div>
-      <div class="fila" style="margin-top:.6rem"><button id="fondo">Buscar más a fondo</button><button id="qf" class="mal">Quitar esta foto</button></div><p class="suave">Reconocida en ${(f.ms / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} s con ${esc(f.motor)}.</p></div>`;
+      ${f.cajas.some(b => b.auto && cuenta(b, f)) ? `<p>He añadido ${f.cajas.filter(b => b.auto && cuenta(b, f)).length} por parecido (los puntos numerados). <button id="sinauto">Quitarlos</button></p>` : ''}${completable(f) ? `<p>¿Faltan ${esc(completable(f))} por marcar? <button id="comp">Buscar los que faltan</button></p>` : ''}<div class="fila" style="margin-top:.6rem"><button id="fondo">Buscar más a fondo</button><button id="qf" class="mal">Quitar esta foto</button></div><p class="suave">Reconocida en ${(f.ms / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} s con ${esc(f.motor)}.</p></div>`;
       for (const b of $$('[data-i]', z)) b.onclick = () => { act = +b.dataset.i; sel = -1; izq(); };
       $('#im').onload = dibujar; if ($('#im').complete) dibujar(); new ResizeObserver(dibujar).observe($('#im')); panelSel();
       $('#um').oninput = e => { f.umbral = +(0.82 - e.target.value).toFixed(2); if (sel >= 0 && !cuenta(f.cajas[sel], f)) { sel = -1; panelSel(); } dibujar(); der(); }; $('#um').onchange = salvar;
       $('#qf').onclick = async () => { if (await preguntar('¿Quitar esta foto y lo que se contó en ella?', 'Quitar')) { await borrar('fotos', f.id); fotos.splice(act, 1); act = Math.min(act, fotos.length - 1); sel = -1; izq(); der(); } };
+      if ($('#comp')) $('#comp').onclick = async () => { try { esperaFoto('Buscando los que faltan'); const k = await completar(f, avance); await salvar(); aviso(k ? `He añadido ${k}. Repásalos: van con un punto numerado` : 'No encuentro más'); } catch (x) { fallo(x); } finally { finEspera(); izq(); der(); } };
+      if ($('#sinauto')) $('#sinauto').onclick = () => { f.cajas = f.cajas.filter(b => !b.auto); salvar(); izq(); der(); };
       $('#fondo').onclick = async () => {
-        try { esperaFoto('Buscando más a fondo'); const d = await detectar(f.blob, true, avance), fijas = f.cajas.filter(b => b.fija || b.fuera), choca = b => fijas.some(o => { const w = Math.min(o.x2, b.x2) - Math.max(o.x1, b.x1), h = Math.min(o.y2, b.y2) - Math.max(o.y1, b.y1); return w > 0 && h > 0 && w * h / Math.min((o.x2 - o.x1) * (o.y2 - o.y1), (b.x2 - b.x1) * (b.y2 - b.y1)) > .6 && w * h / Math.max((o.x2 - o.x1) * (o.y2 - o.y1), (b.x2 - b.x1) * (b.y2 - b.y1)) > .4; });
+        try { esperaFoto('Buscando más a fondo'); const d = await detectar(f.blob, true, avance), fijas = f.cajas.filter(b => b.fija || b.fuera || (b.igual && !b.auto)), choca = b => fijas.some(o => { const w = Math.min(o.x2, b.x2) - Math.max(o.x1, b.x1), h = Math.min(o.y2, b.y2) - Math.max(o.y1, b.y1); return w > 0 && h > 0 && w * h / Math.min((o.x2 - o.x1) * (o.y2 - o.y1), (b.x2 - b.x1) * (b.y2 - b.y1)) > .6 && w * h / Math.max((o.x2 - o.x1) * (o.y2 - o.y1), (b.x2 - b.x1) * (b.y2 - b.y1)) > .4; });
           f.cajas = [...fijas, ...conNombre(d.cajas).filter(b => !choca(b))]; f.ms = d.ms; f.motor = d.motor; sel = -1; await salvar(); izq(); der(); } catch (x) { fallo(x); } finally { finEspera(); }
       };
-      $('#cv').onclick = e => {
+      const cv = $('#cv'); let ini = null, trazo = null; cv.classList.toggle('rodear', rodea);
+      const en = e => { const q = cv.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - q.left) / q.width)), Math.min(1, Math.max(0, (e.clientY - q.top) / q.height))]; };
+      cv.onpointerdown = e => { if (rodea) { ini = en(e); cv.setPointerCapture(e.pointerId); } };
+      cv.onpointermove = e => { if (!ini) return; const [x, y] = en(e); trazo = { x1: Math.min(x, ini[0]), x2: Math.max(x, ini[0]), y1: Math.min(y, ini[1]), y2: Math.max(y, ini[1]), n: 'este' }; const im = $('#im'); marcos(cv, im.clientWidth, im.clientHeight, [[trazo, true]]); };
+      cv.onpointercancel = () => { ini = trazo = null; dibujar(); };
+      cv.onpointerup = () => { if (!ini) return; const t = trazo; ini = trazo = null; if (t && (t.x2 - t.x1) * cv.clientWidth > 6 && (t.y2 - t.y1) * cv.clientHeight > 6) buscaIguales(t); else { aviso('Arrastra el dedo para rodear uno entero'); dibujar(); } };
+      cv.onclick = e => {
+        if (rodea) return;
         const q = $('#cv').getBoundingClientRect(), x = (e.clientX - q.left) / q.width, y = (e.clientY - q.top) / q.height;
-        if (modo) { const l = .035, a = q.width / q.height; f.cajas.push({ n: ultimo, p: 1, fija: true, x1: Math.max(0, x - l), x2: Math.min(1, x + l), y1: Math.max(0, y - l * a), y2: Math.min(1, y + l * a) }); sel = f.cajas.length - 1; salvar(); der(); }
+        if (modo) { const l = .035, a = q.width / q.height; f.cajas.push({ n: ultimo, p: 1, fija: true, punto: true, x1: Math.max(0, x - l), x2: Math.min(1, x + l), y1: Math.max(0, y - l * a), y2: Math.min(1, y + l * a) }); sel = f.cajas.length - 1; salvar(); der(); }
         else { const d = f.cajas.map((b, i) => [i, b]).filter(([, b]) => cuenta(b, f) && (!solo || b.n === solo) && x >= b.x1 && x <= b.x2 && y >= b.y1 && y <= b.y2).sort(([, a], [, b]) => (a.x2 - a.x1) * (a.y2 - a.y1) - (b.x2 - b.x1) * (b.y2 - b.y1)), k = d.findIndex(([i]) => i === sel); sel = d.length ? d[(k + 1) % d.length][0] : -1; }
         panelSel(); dibujar();
       };
     };
+    const buscaIguales = async c => {
+      const f = fotos[act], nombre = c.n && c.n !== 'este' ? c.n : $('#nig')?.value.trim() || nombreEn(f, c) || 'objeto'; rodea = false;
+      try { esperaFoto('Contando los iguales'); const d = await contarIguales(f.blob, c, avance); antes = { id: f.id, cajas: f.cajas }; const k = ponerIguales(f, nombre, d.cajas); sel = -1; solo = ''; await salvar(); aviso(k ? `He encontrado ${k} ${plural(nombre, k)}` : 'No encuentro otros iguales'); }
+      catch (x) { fallo(x); } finally { finEspera(); izq(); der(); }
+    };
+    const miraEspecie = async b => {
+      try {
+        esperaFoto('Mirando qué especie es'); const f = fotos[act], [d, E] = await Promise.all([queEspecie(f.blob, b, avance), especies()]); finEspera(); const r = interpretar(d.especies, E);
+        abrir(`<h3>${r.nivel === 'especie' ? 'Parece: ' : ''}${esc(r.titulo)}</h3>${r.sci ? `<p><i>${esc(r.sci)}</i>${r.tipo ? ' · ' + esc(r.tipo) : ''}</p>` : ''}<p>Seguridad: <b>${Math.round(r.seguridad * 100)} %</b></p>${r.otras.length ? `<p>${r.nivel === 'especie' ? 'También podría ser:' : 'Se parece a:'}</p><div class="fila">${r.otras.map((e, i) => `<button data-o="${i}">${esc(e.es || e.sci)} (${Math.round(e.p * 100)} %)</button>`).join('')}</div>` : ''}
+        <p class="suave">Conoce 10.000 especies, pero no todas: puede confundirse con una parecida.${r.comer ? ' <b>No lo uses para decidir si algo se puede comer.</b>' : ''}</p><div class="fila">${r.nivel === 'duda' ? '' : '<button class="pri" id="pon">Ponerle este nombre</button>'}<button data-cerrar>Cerrar</button></div>`);
+        const pon = n => { b.n = n; b.fija = true; dlg.close(); salvar(); izq(); der(); }; if ($('#pon')) $('#pon').onclick = () => pon(r.titulo); for (const q of $$('[data-o]', dlg)) q.onclick = () => { const e = r.otras[+q.dataset.o]; pon(e.es || e.sci); };
+      } catch (x) { finEspera(); fallo(x); }
+    };
     const panelSel = () => {
       const f = fotos[act], b = f?.cajas[sel], z = $('#sel'); if (!z) return;
-      z.innerHTML = b && !modo ? `<label class="campo"><span>Este objeto es</span><input id="nom" list="nombres" value="${esc(b.n)}" maxlength="80"></label><div class="fila"><button class="pri" id="ok">Cambiar nombre</button><button id="todas">Cambiar todos los «${esc(b.n)}»</button><button id="fx">Crear ficha</button><button class="mal" id="no">No contar</button></div>`
-        : modo ? `<label class="campo"><span>Toca la foto en cada objeto que falte. Se añade como</span><input id="nom" list="nombres" value="${esc(ultimo)}" maxlength="80"></label><button class="pri" id="fin">Terminar de añadir</button>` : `<div class="fila"><button id="an">＋ Añadir los que faltan</button><span class="suave">O toca un recuadro para corregirlo.</span></div>`;
+      if (rodea) {
+        z.innerHTML = `<p><b>Rodea con el dedo uno entero</b> y buscaré todos los iguales.</p><label class="campo"><span>¿Qué es? (opcional)</span><input id="nig" list="nombres" maxlength="80" placeholder="tornillo, manzana, camiseta…"></label><button id="noig">Cancelar</button>`;
+        $('#noig').onclick = () => { rodea = false; izq(); }; return;
+      }
+      z.innerHTML = b && !modo ? `<label class="campo"><span>Este objeto es</span><input id="nom" list="nombres" value="${esc(b.n)}" maxlength="80"></label><div class="fila"><button class="pri" id="ok">Cambiar nombre</button><button id="todas">Cambiar todos los «${esc(b.n)}»</button><button id="ig">Contar los iguales</button>${vivo(b.n) || !POR.has(b.n) ? '<button id="esp">¿Qué especie es?</button>' : ''}<button id="fx">Crear ficha</button><button class="mal" id="no">No contar</button></div>`
+        : modo ? `<label class="campo"><span>Toca la foto en cada objeto que falte. Se añade como</span><input id="nom" list="nombres" value="${esc(ultimo)}" maxlength="80"></label><button class="pri" id="fin">Terminar de añadir</button>` : `<div class="fila"><button id="rod" class="pri">Contar iguales</button><button id="an">＋ Añadir los que faltan</button>${antes?.id === f?.id ? '<button id="desh">Deshacer</button>' : ''}<span class="suave">O toca un recuadro para corregirlo.</span></div>`;
       if (modo) { $('#nom').oninput = e => { ultimo = e.target.value.trim() || 'objeto'; }; $('#fin').onclick = () => { modo = false; sel = -1; panelSel(); dibujar(); }; return; }
-      if (!b) { $('#an').onclick = () => { modo = true; sel = -1; if (solo) ultimo = solo; panelSel(); dibujar(); }; return; }
+      if (!b) { $('#rod').onclick = () => { rodea = true; sel = -1; izq(); }; if ($('#desh')) $('#desh').onclick = () => { f.cajas = antes.cajas; antes = null; salvar(); izq(); der(); }; $('#an').onclick = () => { modo = true; sel = -1; if (solo) ultimo = solo; panelSel(); dibujar(); }; return; }
       const cambia = todas => { const n = $('#nom').value.trim(); if (!n) return; const v = b.n; for (const c of f.cajas) if (c === b || (todas && c.n === v && cuenta(c, f))) { c.n = n; c.fija = true; } solo = ''; salvar(); izq(); der(); };
       $('#ok').onclick = () => cambia(false); $('#todas').onclick = () => cambia(true);
+      $('#ig').onclick = () => buscaIguales(b); if ($('#esp')) $('#esp').onclick = () => miraEspecie(b);
       $('#no').onclick = () => { b.fuera = true; sel = -1; salvar(); panelSel(); dibujar(); der(); };
       $('#fx').onclick = async () => { const im = await createImageBitmap(f.blob), m = .02, x = Math.max(0, b.x1 - m) * im.width, y = Math.max(0, b.y1 - m) * im.height, w = Math.min(1, b.x2 + m) * im.width - x, h = Math.min(1, b.y2 + m) * im.height - y, c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h); im.close(); c.toBlob(blob => editarFicha({ nombre: b.n, sitio: r.sitio, blob }, ss), 'image/jpeg', .9); };
     };
     const der = () => {
-      const t = total(); $('#total').innerHTML = frase(t); const e = Object.entries(t), aj = Object.values(r.ajustes).some(Boolean); if (solo && !t[solo]) solo = '';
+      const t = total(); $('#total').innerHTML = familias(t) + frase(t); const e = Object.entries(t), aj = Object.values(r.ajustes).some(Boolean); if (solo && !t[solo]) solo = '';
       $('#der').innerHTML = `<div class="panel"><div class="cab" style="margin:0"><h3 style="flex:1">Total: ${suma(t)}</h3>${solo ? '<button id="ver">Ver todos</button>' : ''}</div>${e.map(([n, k]) => `<div class="linea"><span class="punto" style="background:${color(n)}"></span><button data-n="${esc(n)}" class="${solo === n ? 'on' : ''}" title="Ver solo estos en la foto">${esc(plural(n, k))}</button><span class="contador"><button class="ico" data-m="${esc(n)}" aria-label="Quitar uno: ${esc(n)}">−</button><b>${k}</b><button class="ico" data-p="${esc(n)}" aria-label="Sumar uno: ${esc(n)}">+</button></span></div>`).join('') || '<p class="suave">Aún no hay nada contado.</p>'}
       ${aj ? `<p class="suave">Incluye ajustes a mano: ${Object.entries(r.ajustes).filter(([, v]) => v).map(([n, v]) => `${esc(n)} ${v > 0 ? '+' : '−'}${Math.abs(v)}`).join(', ')}. <button id="sinaj">Quitar ajustes</button></p>` : ''}<form id="otro" class="fila" style="margin-top:.7rem"><input name="n" list="nombres" maxlength="80" placeholder="Otro objeto" aria-label="Otro objeto" style="flex:1 1 9rem;width:auto"><button>Añadir a la lista</button></form></div>`;
       const mueve = (n, v) => { r.ajustes[n] = (r.ajustes[n] || 0) + v; if (!r.ajustes[n]) delete r.ajustes[n]; guardar('recuentos', r).catch(fallo); der(); };
@@ -355,14 +482,15 @@ const VISTAS = {
     p(); $('#q').oninput = p; $('#x').onclick = () => { $('#q').value = ''; p(); $('#q').focus(); }; $('#cod').onclick = () => leerCodigo(c => { if (c) { $('#q').value = c; p(); } }); $('#q').focus();
   },
   async ajustes(_, __, vale) {
-    const uso = await navigator.storage?.estimate?.().catch(() => null), local = ['127.0.0.1', 'localhost'].includes(location.hostname); if (!vale()) return;
+    const uso = await navigator.storage?.estimate?.().catch(() => null), local = ['127.0.0.1', 'localhost'].includes(location.hostname), nc = (await todos('fotos')).filter(corregida).length; if (!vale()) return;
     vista.innerHTML = `<div class="cab"><h2>Ajustes</h2></div><div class="rejilla" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))"><div class="panel"><h3>Reconocimiento</h3><label class="campo"><span>Modelo</span><select id="mod"><option value="m">Preciso (43 MB)</option><option value="s">Rápido (20 MB), para móviles modestos</option></select></label><label class="fila"><input type="checkbox" id="comp" style="width:1.4rem;height:1.4rem"> Modo compatible (más lento, si algo falla)</label></div>
     <div class="panel"><h3>Qué quieres contar</h3><p>Reconoce ${CLASES.length} tipos de objeto. Quita los grupos que no te interesen.</p>${GRUPOS.map(g => `<label class="fila"><input type="checkbox" data-g="${esc(g)}" style="width:1.4rem;height:1.4rem"> ${esc(g)} <span class="suave">(${CLASES.filter(c => c.grupo === g).length})</span></label>`).join('')}<div class="fila" style="margin-top:.7rem"><button id="gt">Contar todo</button><button id="lista">Ver la lista de objetos</button></div></div>
     <div class="panel"><h3>Tus datos</h3><p>Están solo en ${window.Android ? 'esta aplicación' : 'este navegador'}${uso?.usage ? `, y ocupan ${(uso.usage / 1e6).toFixed(0)} MB con el reconocedor` : ''}. Si ${window.Android ? 'desinstalas la aplicación o borras sus datos' : 'borras los datos del navegador'}, se pierden: guarda copias.</p><div class="fila"><button class="pri" id="copia">Guardar copia</button><label class="boton">Recuperar copia<input type="file" id="rec" accept=".json,application/json" class="oculto"></label><button id="xls">Exportar a Excel</button></div></div>
-    <div class="panel"><h3>Acerca de</h3><p>Inventario con Foto 1.3.0<br>Aplicación creada por Jose Ferreirós Ferro.</p><p>Software libre con licencia AGPL-3.0. Usa YOLOE de Ultralytics. <a href="https://github.com/Hocombe/inventario-foto" target="_blank" rel="noopener">Código fuente</a> · <a href="LICENCIAS.txt" target="_blank" rel="noopener">Ver licencias</a></p>${local ? '<button id="fin" class="mal">Cerrar la aplicación</button>' : ''}</div></div>`;
+    <div class="panel"><h3>Enseñarle tus objetos</h3><p>Cada foto que corriges sirve para que aprenda. Exporta tus fotos corregidas, cópialas al ordenador y se puede volver a entrenar con ellas.</p><button id="corr">Exportar fotos corregidas${nc ? ` (${nc})` : ''}</button><p class="suave">El archivo lleva las fotos completas. No se envía a ningún sitio: tú decides dónde guardarlo.</p></div>
+    <div class="panel"><h3>Acerca de</h3><p>Inventario con Foto 1.4.0<br>Aplicación creada por Jose Ferreirós Ferro.</p><p>Software libre con licencia AGPL-3.0. Usa YOLOE de Ultralytics y Birder. <a href="https://github.com/Hocombe/inventario-foto" target="_blank" rel="noopener">Código fuente</a> · <a href="LICENCIAS.txt" target="_blank" rel="noopener">Ver licencias</a></p>${local ? '<button id="fin" class="mal">Cerrar la aplicación</button>' : ''}</div></div>`;
     $('#mod').value = L.modelo || 'm'; $('#mod').onchange = e => { L.modelo = e.target.value; aviso('Se usará en la próxima foto'); }; $('#comp').checked = L.compatible === '1'; $('#comp').onchange = e => { L.compatible = e.target.checked ? '1' : '0'; };
     const gs = $$('[data-g]'); for (const c of gs) { c.checked = !sinGrupos().has(c.dataset.g); c.onchange = () => { L.sinGrupos = JSON.stringify(gs.filter(x => !x.checked).map(x => x.dataset.g)); aviso('Se aplicará a partir de ahora'); }; }
-    $('#gt').onclick = () => { for (const c of gs) c.checked = true; L.sinGrupos = '[]'; aviso('Se contará todo'); }; $('#lista').onclick = verLista;
+    $('#gt').onclick = () => { for (const c of gs) c.checked = true; L.sinGrupos = '[]'; aviso('Se contará todo'); }; $('#lista').onclick = verLista; $('#corr').onclick = () => exportarCorregidas().catch(fallo);
     $('#copia').onclick = async () => { try { await bajar(await copia(), `inventario-copia-${new Date().toISOString().slice(0, 10)}.json`); } catch (e) { fallo(e); } }; $('#xls').onclick = () => excel().catch(fallo);
     $('#rec').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f && await preguntar('¿Recuperar esta copia? Añade lo que falte y sustituye lo que coincida; no borra nada más.', 'Recuperar')) try { const [a, b, , d] = await restaurar(await f.text()); aviso(`Recuperados ${a} sitios, ${b} recuentos y ${d} fichas`); pintar(); } catch (x) { fallo(x); } };
     if (local) $('#fin').onclick = async () => { if (await preguntar('¿Cerrar la aplicación?', 'Cerrar')) { await fetch('api/cierre', { method: 'POST', headers: { 'X-Inventario': '1' } }).catch(() => {}); document.body.innerHTML = '<main class="vacio"><h2>La aplicación está cerrada</h2><p>Ya puedes cerrar esta pestaña.</p></main>'; } };
@@ -394,6 +522,14 @@ export async function libro() {
   const h = hoja('Fichas', [['Sitio', 26], ['Objeto', 24], ['Marca', 18], ['Modelo', 22], ['N.º de serie', 22], ['Código', 20], ['Unidades', 11], ['Precio (€)', 13], ['Valor (€)', 13], ['Estado', 14], ['Nota', 40]], ff.map(f => [S.get(f.sitio) || '', f.nombre, f.marca, f.modelo, f.serie, f.codigo, f.cantidad, f.precio, f.precio == null ? null : f.precio * f.cantidad, f.estado, f.nota]));
   h.getColumn(8).numFmt = h.getColumn(9).numFmt = '#,##0.00'; hoja('Cambios', [['Sitio', 28], ['Objeto', 28], ['Antes', 10], ['Ahora', 10], ['Diferencia', 13]], cam);
   return w.xlsx.writeBuffer();
+}
+const corregida = f => f.cajas.some(b => b.fija || b.fuera || (b.igual && !b.auto));
+/** Fotos con lo que la persona ha corregido, para volver a entrenar el reconocedor en el ordenador. */
+async function exportarCorregidas() {
+  const ff = (await todos('fotos')).filter(corregida); if (!ff.length) throw Error('Todavía no hay fotos corregidas. Corrige algún recuento y vuelve.');
+  if (!await preguntar(`Se guardará un archivo con ${ff.length} ${ff.length === 1 ? 'foto corregida' : 'fotos corregidas'} y sus nombres. Ten en cuenta que incluye las fotos completas.`, 'Exportar')) return;
+  const red = v => Math.round(v * 1e5) / 1e5, dat = { app: 'inventario-foto', tipo: 'correcciones', version: 1, fecha: new Date().toISOString(), fotos: ff.map(f => ({ archivo: `fotos/${f.id}.jpg`, umbral: f.umbral, cajas: f.cajas.filter(b => b.fuera || cuenta(b, f)).map(b => ({ nombre: b.n, caja: [b.x1, b.y1, b.x2, b.y2].map(red), seguridad: red(b.p), corregida: !!b.fija, descartada: !!b.fuera, punto: !!b.punto, igual: !!b.igual, sola: !!b.auto })) })) };
+  await bajar(await zip([['correcciones.json', JSON.stringify(dat)], ...ff.map(f => [`fotos/${f.id}.jpg`, f.blob])]), `inventario-corregidas-${new Date().toISOString().slice(0, 10)}.zip`); aviso('Fotos exportadas');
 }
 async function excel() { await bajar(new Blob([await libro()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `inventario-${new Date().toISOString().slice(0, 10)}.xlsx`); aviso('Excel creado'); }
 
