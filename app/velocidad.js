@@ -1,51 +1,120 @@
-// Velocidad aproximada de lo que se mueve, a partir del tamaño real habitual de cada objeto. Todo con la cámara quieta.
-/** Alto real en metros. Se usa el alto porque no cambia aunque el objeto gire. */
-export const ALTO = {
-  coche: 1.5, furgoneta: 2, camioneta: 1.8, camión: 3.2, autobús: 3.1, tractor: 2.7, motocicleta: 1.15, escúter: 1.15, bicicleta: 1.05, patinete: 1.1, monopatín: .12, tren: 3.9, ambulancia: 2.6,
-  persona: 1.68, perro: .55, gato: .28, caballo: 1.65, vaca: 1.45, oveja: .8, cabra: .75, cerdo: .8, burro: 1.25, ciervo: 1.3, oso: 1.3, elefante: 3, jirafa: 4.8, cebra: 1.4, pelota: .22
+// Velocidad aproximada de lo que se mueve. El reconocedor dice qué es cada cosa una o dos veces por segundo;
+// entre medias se sigue su dibujo imagen a imagen, que es mucho más rápido, y también hacia atrás en el tiempo.
+/** Largo, ancho y alto reales habituales, en metros. */
+const M = {
+  coche: [4.3, 1.8, 1.5], furgoneta: [4.9, 1.95, 2], camioneta: [5.2, 1.9, 1.8], camión: [8, 2.5, 3.2], autobús: [12, 2.55, 3.1], tractor: [4.2, 2.1, 2.7], ambulancia: [5.9, 2, 2.6], tren: [25, 2.9, 3.9],
+  motocicleta: [2.1, .8, 1.15], escúter: [1.9, .7, 1.15], bicicleta: [1.75, .55, 1.05], patinete: [1.1, .5, 1.1], monopatín: [.8, .2, .12], persona: [.5, .5, 1.68],
+  perro: [.8, .25, .55], gato: [.45, .18, .28], caballo: [2.3, .6, 1.65], vaca: [2.3, .7, 1.45], oveja: [1.2, .45, .8], cabra: [1.1, .4, .75], cerdo: [1.4, .5, .8], burro: [1.8, .5, 1.25], ciervo: [1.8, .5, 1.3], oso: [1.8, .8, 1.3], elefante: [5, 2, 3], jirafa: [3.5, 1, 4.8], cebra: [2.2, .6, 1.4], pelota: [.22, .22, .22],
 };
-/** Desplazamiento de toda la imagen entre dos fotogramas pequeños en gris: es el temblor de la mano, no el objeto. */
-export function temblor(a, b, W, H, cajas = [], r = 6) {
-  if (!a || !b) return { x: 0, y: 0 };
-  const libre = new Uint8Array(W * H).fill(1);
-  for (const c of cajas) for (let y = Math.max(0, c.y1 * H | 0); y < Math.min(H, c.y2 * H); y++) libre.fill(0, y * W + Math.max(0, c.x1 * W | 0), y * W + Math.min(W, Math.ceil(c.x2 * W)));
-  const coste = (dx, dy) => { let s = 0, n = 0; for (let y = r; y < H - r; y += 2) for (let x = r; x < W - r; x += 2) { const i = y * W + x; if (libre[i]) { s += Math.abs(b[i] - a[i - dy * W - dx]); n++; } } return n > 60 ? s / n : 0; };
-  let m = Infinity, X = 0, Y = 0;
-  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const c = coste(dx, dy) + 1e-3 * (Math.abs(dx) + Math.abs(dy)); if (c < m) { m = c; X = dx; Y = dy; } }
-  const fino = (p, q) => Math.abs(p + q - 2 * m) > 1e-3 ? Math.max(-.5, Math.min(.5, (p - q) / (2 * (p + q - 2 * m)))) : 0;
-  return { x: (X + (Math.abs(X) < r ? fino(coste(X - 1, Y), coste(X + 1, Y)) : 0)) / W, y: (Y + (Math.abs(Y) < r ? fino(coste(X, Y - 1), coste(X, Y + 1)) : 0)) / H, brusco: Math.abs(X) >= r - 1 || Math.abs(Y) >= r - 1 };
-}
-// Un mismo vehículo puede salir como coche en un fotograma y como camioneta en el siguiente.
+export const ALTO = Object.fromEntries(Object.entries(M).map(([n, m]) => [n, m[2]]));
 const COCHES = new Set(['coche', 'camioneta', 'furgoneta', 'camión', 'autobús', 'ambulancia']), clase = n => COCHES.has(n) ? 'coche' : n;
-const pendiente = (T, V) => { const n = T.length, t = T.reduce((a, b) => a + b) / n, v = V.reduce((a, b) => a + b) / n; let s = 0, q = 0; for (let i = 0; i < n; i++) { s += (T[i] - t) * (V[i] - v); q += (T[i] - t) ** 2; } const k = s / q; let e = 0; for (let i = 0; i < n; i++) e += (V[i] - v - k * (T[i] - t)) ** 2; return [k, Math.sqrt(e / Math.max(1, n - 2) / q)]; };
-/** Sigue los objetos y calcula su velocidad. `vistas`: cajas de 0 a 1 con nombre; `ms`: momento del fotograma; `forma`: ancho/alto de la imagen. */
-export class Radar {
-  constructor(altos = {}) { this.pistas = []; this.altos = { ...ALTO, ...altos }; this.sx = this.sy = 0; }
-  mirar(vistas, ms, forma, mano = { x: 0, y: 0 }) {
-    this.sx += mano.x; this.sy += mano.y;
-    const libres = vistas.map(b => ({ ...b, cx: (b.x1 + b.x2) / 2 - this.sx, cy: (b.y1 + b.y2) / 2 - this.sy, w: b.x2 - b.x1, h: b.y2 - b.y1 }));
-    const pares = [];
-    for (const t of this.pistas) { const dt = (ms - t.ms) / 1000; libres.forEach(d => { if (clase(d.n) !== clase(t.n)) return; const dx = (d.cx - t.cx - t.vx * dt) / Math.max(d.w, t.w), dy = (d.cy - t.cy - t.vy * dt) / Math.max(d.h, t.h), k = Math.abs(Math.log(d.h / t.h)), s = Math.hypot(dx, dy) + k; if (Math.hypot(dx, dy) < (t.puntos.length > 1 ? .8 : 1.6) && k < .45) pares.push([s, t, d]); }); }
-    const usadas = new Set(), vivas = new Set();
-    for (const [, t, d] of pares.sort((a, b) => a[0] - b[0])) {
-      if (vivas.has(t) || usadas.has(d)) continue; vivas.add(t); usadas.add(d); const dt = Math.max(.001, (ms - t.ms) / 1000), f = t.puntos.length > 1 ? .5 : 1;
-      t.vx += f * ((d.cx - t.cx) / dt - t.vx); t.vy += f * ((d.cy - t.cy) / dt - t.vy); const n = t.n; Object.assign(t, d, { ms, faltas: 0 }); t.nombres[d.n] = (t.nombres[d.n] || 0) + d.p; t.n = Object.entries(t.nombres).sort((a, b) => b[1] - a[1])[0][0]; if (t.n !== n) t.kmh = null; t.veces++; this.#anotar(t, ms, forma);
-    }
-    for (const t of this.pistas) if (!vivas.has(t)) t.faltas++;
-    for (const d of libres) if (!usadas.has(d)) { const t = { ...d, ms, vx: 0, vy: 0, veces: 1, faltas: 0, puntos: [], kmh: null, nombres: { [d.n]: d.p } }; this.pistas.push(t); this.#anotar(t, ms, forma); }
-    this.pistas = this.pistas.filter(t => t.faltas <= 3); return this.pistas;
+const mediana = a => [...a].sort((x, y) => x - y)[a.length >> 1];
+const recta = (T, V) => { const n = T.length, t = T.reduce((a, b) => a + b) / n, v = V.reduce((a, b) => a + b) / n; let s = 0, q = 0; for (let i = 0; i < n; i++) { s += (T[i] - t) * (V[i] - v); q += (T[i] - t) ** 2; } const k = s / q; let e = 0; for (let i = 0; i < n; i++) e += (V[i] - v - k * (T[i] - t)) ** 2; return [k, Math.sqrt(e / Math.max(1, n - 2) / q), v, t]; };
+const punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], por = (a, k) => a.map(v => v * k), mas = (a, b) => a.map((v, i) => v + b[i]), uno = a => por(a, 1 / Math.hypot(...a)), cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+/** Busca el trozo `q` de la imagen `A` en `B` alrededor de lo previsto. Devuelve el desplazamiento con decimales. */
+function casar(A, B, W, H, q, px, py, r) {
+  const X = [], paso = Math.max(1, Math.floor(Math.sqrt(q.w * q.h / 260))); let ma = 0;
+  for (let y = 0; y < q.h; y += paso) for (let x = 0; x < q.w; x += paso) { const i = (q.y + y) * W + q.x + x; X.push(x, y, A[i]); ma += A[i]; } ma /= X.length / 3;
+  let va = 0; for (let i = 2; i < X.length; i += 3) va += Math.abs(X[i] - ma); va /= X.length / 3; if (va < 3) return null; // liso: no hay nada que seguir
+  const bx = Math.round(px), by = Math.round(py), D = 2 * r + 1, C = new Float32Array(D * D).fill(1e9); let m = 1e9, u = 0, v = 0;
+  const coste = (dx, dy) => { const x0 = q.x + bx + dx, y0 = q.y + by + dy; if (x0 < 0 || y0 < 0 || x0 + q.w > W || y0 + q.h > H) return 1e9; let s = 0; for (let i = 0; i < X.length; i += 3) s += Math.abs(B[(y0 + X[i + 1]) * W + x0 + X[i]] - X[i + 2]); return s / (X.length / 3); };
+  const pon = (dx, dy) => { const j = (dy + r) * D + dx + r; if (C[j] < 1e9) return; const c = C[j] = coste(dx, dy); if (c < m) { m = c; u = dx; v = dy; } };
+  const s = r > 4 ? 2 : 1; for (let dy = -r; dy <= r; dy += s) for (let dx = -r; dx <= r; dx += s) pon(dx, dy);
+  const U = u, V = v; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (Math.abs(U + dx) <= r && Math.abs(V + dy) <= r) pon(U + dx, V + dy);
+  if (m > va * .75 || Math.abs(u) === r || Math.abs(v) === r) return null;
+  const fino = (a, b) => a < 1e9 && b < 1e9 && a + b - 2 * m > 1e-3 ? Math.max(-.5, Math.min(.5, (a - b) / (2 * (a + b - 2 * m)))) : 0;
+  return { x: bx + u + fino(coste(u - 1, v), coste(u + 1, v)), y: by + v + fino(coste(u, v - 1), coste(u, v + 1)) };
+}
+/** Movimiento de toda la imagen (el pulso de la mano): mediana de lo que se mueven varios trozos del fondo. */
+function fondo(A, B, W, H, cajas) {
+  const L = Math.round(Math.min(W, H) / 7), x = [], y = [];
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+    const q = { x: Math.round((W - L - 12) * i / 3) + 6, y: Math.round((H - L - 12) * j / 3) + 6, w: L, h: L };
+    if (cajas.some(c => c.x1 * W < q.x + L && c.x2 * W > q.x && c.y1 * H < q.y + L && c.y2 * H > q.y)) continue;
+    const d = casar(A, B, W, H, q, 0, 0, 5); if (d) { x.push(d.x); y.push(d.y); }
   }
-  #anotar(t, ms, forma) {
-    // Cortado por el borde no se sabe su tamaño: no se mide.
-    if (t.x1 < .005 || t.y1 < .005 || t.x2 > .995 || t.y2 > .995) { t.puntos = []; t.kmh = null; return; }
-    t.puntos.push({ s: ms / 1000, x: t.cx * forma, y: t.cy, h: t.h }); while (ms / 1000 - t.puntos[0].s > 1.6) t.puntos.shift();
-    const P = t.puntos, dur = P.at(-1).s - P[0].s, H = this.altos[t.n]; if (!H || P.length < 4 || dur < .35) { t.kmh = null; return; }
-    const hs = P.map(p => p.h).sort((a, b) => a - b), h = hs[hs.length >> 1], T = P.map(p => p.s), F = .77 * Math.max(forma, 1);
-    const Z = P.map(p => F * H / p.h); let [vz, ez] = pendiente(T, Z);
-    if (Math.abs(vz) < 2.5 * ez) vz = 0; // acercarse o alejarse solo cuenta si se nota de verdad
-    const tm = T.reduce((a, b) => a + b) / T.length, zm = vz ? Z.reduce((a, b) => a + b) / Z.length : F * H / h, lejos = t => (zm + vz * (t - tm)) / F;
-    const [vx, ex] = pendiente(T, P.map(p => (p.x - .5 * forma) * lejos(p.s))), [vy, ey] = pendiente(T, P.map(p => (p.y - .5) * lejos(p.s)));
-    const v = Math.hypot(vx, vy, vz) * 3.6, e = Math.hypot(ex, ey, vz ? ez : 0) * 3.6; t.fiable = e < Math.max(1.5, v * .25);
-    t.kmh = t.kmh == null ? v : t.kmh * .6 + v * .4; t.quieto = t.kmh < Math.max(1.2, 3 * e);
+  return x.length > 1 ? { x: mediana(x), y: mediana(y), ok: true } : { x: 0, y: 0, ok: false };
+}
+export class Radar {
+  /** `arriba`: hacia dónde queda el cielo, en los ejes de la imagen (derecha, arriba, hacia quien mira). null si el móvil no lo dice. */
+  constructor() { this.F = []; this.pistas = []; this.k = []; this.brusco = 0; this.tarda = 0; this.arriba = null; }
+  cuadro(g, W, H, ms) {
+    const u = this.F.at(-1); if (u && (u.W !== W || u.H !== H)) { this.F = []; this.pistas = []; }
+    const f = { g, W, H, ms, sx: u?.sx || 0, sy: u?.sy || 0 };
+    if (this.F.length) { const d = fondo(u.g, g, W, H, this.pistas); f.sx += d.x; f.sy += d.y; if (Math.hypot(d.x, d.y) > 4) this.brusco = ms; }
+    this.F.push(f); while (ms - this.F[0].ms > 8000) this.F.shift();
+    for (const t of this.pistas) this.#seguir(t, f); this.pistas = this.pistas.filter(t => ms - t.visto < Math.max(3000, 2.5 * this.tarda) && !t.perdida);
+    for (const t of this.pistas) this.#medir(t, f);
+    return this.pistas;
+  }
+  #trozo(b, f) { // la parte central de la caja, que casi no lleva fondo
+    const w = (b.x2 - b.x1) * f.W, h = (b.y2 - b.y1) * f.H, x1 = Math.max(1, b.x1 * f.W + w * .16), x2 = Math.min(f.W - 1, b.x2 * f.W - w * .16), y1 = Math.max(1, b.y1 * f.H + h * .16), y2 = Math.min(f.H - 1, b.y2 * f.H - h * .16), q = { x: Math.round(x1), y: Math.round(y1), w: Math.round(x2 - x1), h: Math.round(y2 - y1) };
+    return q.w >= 4 && q.h >= 4 ? q : null;
+  }
+  #paso(base, q, f, prev) { return casar(base.g, f.g, f.W, f.H, q, prev.x, prev.y, prev.r); }
+  #seguir(t, f) {
+    const u = t.P.at(-1), dt = (f.ms - u.ms) / 1000, d = this.#paso(t.base, t.q, f, { x: u.x - t.bx + t.vx * dt, y: u.y - t.by + t.vy * dt, r: t.P.length > 2 ? 6 : 16 });
+    if (!d) { if (++t.fallos > 6) t.perdida = true; return; }
+    const x = t.bx + d.x, y = t.by + d.y; t.vx += .5 * ((x - u.x) / dt - t.vx); t.vy += .5 * ((y - u.y) / dt - t.vy); this.#pon(t, x, y, f); t.fallos = 0;
+  }
+  #pon(t, x, y, f) { t.P.push({ x, y, ms: f.ms, sx: f.sx, sy: f.sy }); while (f.ms - t.P[0].ms > 8000) t.P.shift(); const w = t.w / 2, h = t.h / 2; Object.assign(t, { x1: x / f.W - w, x2: x / f.W + w, y1: y / f.H - h, y2: y / f.H + h }); }
+  /** Lo que vio el reconocedor en el fotograma del momento `ms` (ya pasado). */
+  ver(vistas, ms) {
+    const i = this.F.findIndex(f => f.ms === ms); if (i < 0) return; const f = this.F[i], usadas = new Set(); this.tarda = this.F.at(-1).ms - ms;
+    const antes = new Set(this.pistas.filter(p => p.P.some(q => q.ms === ms)));
+    for (const b of vistas) {
+      if (!M[b.n]) continue; const cx = (b.x1 + b.x2) / 2 * f.W, cy = (b.y1 + b.y2) / 2 * f.H, w = b.x2 - b.x1, h = b.y2 - b.y1;
+      let t = null, s = .6; for (const p of this.pistas) if (!usadas.has(p) && clase(p.n) === clase(b.n)) { const q = p.P.find(q => q.ms === ms); if (!q) continue; const d = Math.hypot((q.x - cx) / f.W / w, (q.y - cy) / f.H / h) + Math.abs(Math.log(h / p.h)); if (d < s) { s = d; t = p; } }
+      const q = this.#trozo(b, f), corta = b.x1 < .005 || b.y1 < .005 || b.x2 > .995 || b.y2 > .995; if (!q) continue;
+      if (t) {
+        usadas.add(t); const a = t.P.find(p => p.ms === ms); t.visto = ms; t.faltas = 0; t.veces++; t.nombres[b.n] = (t.nombres[b.n] || 0) + b.p; t.n = Object.entries(t.nombres).sort((x, y) => y[1] - x[1])[0][0]; t.p = b.p;
+        if (!corta) { t.H.push({ ms, w, h, x: cx, y: cy, sx: f.sx, sy: f.sy }); if (t.H.length > 6) t.H.shift(); t.w = mediana(t.H.map(v => v.w)); t.h = t.H.at(-1).h * .5 + mediana(t.H.map(v => v.h)) * .5; }
+        t.corta = corta; if (Math.hypot(a.x - cx, a.y - cy) < .25 * Math.max(w * f.W, h * f.H)) Object.assign(t, { base: f, q, bx: a.x, by: a.y }); this.#escala(t, b, f, a); continue;
+      }
+      // Nuevo: se sigue desde ese fotograma hacia atrás y luego hacia delante, así ya hay recorrido que medir.
+      t = { ...b, w, h, base: f, q, bx: cx, by: cy, vx: 0, vy: 0, visto: ms, veces: 1, fallos: 0, faltas: 0, corta, nombres: { [b.n]: b.p }, K: [], H: corta ? [] : [{ ms, w, h, x: cx, y: cy, sx: f.sx, sy: f.sy }], P: [], kmh: null };
+      const A = []; let u = { x: cx, y: cy, ms }, vx = 0, vy = 0;
+      for (let j = i - 1; j >= 0 && ms - this.F[j].ms < 900; j--) { const g = this.F[j], dt = (g.ms - u.ms) / 1000, d = this.#paso(f, q, g, { x: u.x - cx + vx * dt, y: u.y - cy + vy * dt, r: A.length > 1 ? 6 : 16 }); if (!d) break; const v = { x: cx + d.x, y: cy + d.y, ms: g.ms, sx: g.sx, sy: g.sy }; vx += .5 * ((v.x - u.x) / dt - vx); vy += .5 * ((v.y - u.y) / dt - vy); A.unshift(v); u = v; }
+      t.P = [...A, { x: cx, y: cy, ms, sx: f.sx, sy: f.sy }]; t.vx = vx; t.vy = vy; for (let j = i + 1; j < this.F.length; j++) this.#seguir(t, this.F[j]);
+      if (this.pistas.some(p => clase(p.n) === clase(t.n) && Math.abs(p.x1 - t.x1) + Math.abs(p.y1 - t.y1) < .5 * t.h && Math.abs(Math.log(p.h / t.h)) < .5)) continue;
+      this.pistas.push(t); usadas.add(t); this.#escala(t, b, f, { x: cx, y: cy }); this.#medir(t, this.F.at(-1));
+    }
+    // Lo que el reconocedor deja de ver dos veces ya no está: si no, la marca se quedaría pegada al suelo.
+    for (const t of antes) if (!usadas.has(t) && ++t.faltas > 1) t.perdida = true; this.pistas = this.pistas.filter(t => !t.perdida);
+  }
+  #rayo(x, y, f) { const L = .77 * Math.max(f.W, f.H); return [(x - f.W / 2) / L, -(y - f.H / 2) / L, -1]; }
+  /** Altura de la cámara sobre los objetos: la que hace que su tamaño en la imagen cuadre con el real. Se promedia con todos los que se ven, también los parados. */
+  #escala(t, b, f, c) {
+    const a = this.arriba; if (!a || t.corta) return; const r = this.#rayo(c.x, c.y, f), baja = -punto(r, a) / Math.hypot(...r); t.baja = baja; if (baja < .06) return;
+    const d = uno(r), e1 = uno(cruz(a, [0, 0, -1])), e2 = cruz(a, e1), [L, A, H] = M[t.n], W = (b.x2 - b.x1) * f.W, Hh = (b.y2 - b.y1) * f.H; let mejor = null;
+    for (let g = 0; g < 12; g++) { // sin saber hacia dónde mira, se prueba en doce rumbos y se queda el que da la misma forma
+      const co = Math.cos(g * Math.PI / 12), si = Math.sin(g * Math.PI / 12), u = mas(por(e1, co), por(e2, si)), v = mas(por(e1, -si), por(e2, co)); let lo = .5, hi = 400, forma = 0;
+      const caja = R => { let x1 = 1e9, x2 = -1e9, y1 = 1e9, y2 = -1e9; for (const i of [-.5, .5]) for (const j of [-.5, .5]) for (const k of [-.5, .5]) { const p = mas(mas(mas(por(d, R), por(u, L * i)), por(v, A * j)), por(a, H * k)), z = Math.max(.05, -p[2]); x1 = Math.min(x1, p[0] / z); x2 = Math.max(x2, p[0] / z); y1 = Math.min(y1, p[1] / z); y2 = Math.max(y2, p[1] / z); } const q = .77 * Math.max(f.W, f.H); return [(x2 - x1) * q, (y2 - y1) * q]; };
+      for (let i = 0; i < 18; i++) { const m = Math.sqrt(lo * hi), [w, h] = caja(m); forma = Math.abs(Math.log(w / h / (W / Hh))); if (w * h > W * Hh) lo = m; else hi = m; }
+      if (!mejor || forma < mejor[1]) mejor = [lo, forma];
+    }
+    if (mejor[1] < .35) { t.K.push(mejor[0] * baja); if (t.K.length > 7) t.K.shift(); this.k.push([mejor[0] * baja, Math.min(1, baja * 4) * (COCHES.has(t.n) ? 1.5 : 1)]); if (this.k.length > 60) this.k.shift(); }
+  }
+  get altura() { if (!this.k.length) return null; const o = [...this.k].sort((a, b) => a[0] - b[0]); let s = o.reduce((a, b) => a + b[1], 0) / 2; for (const [v, p] of o) if ((s -= p) <= 0) return v; }
+  #medir(t, f) {
+    const P = t.P.filter(p => f.ms - p.ms <= 1200), dur = P.length ? (P.at(-1).ms - P[0].ms) / 1000 : 0, h0 = t.h * f.H; if (P.length < 5 || dur < .25 || !t.H.length && !this.altura) { t.kmh = null; return; }
+    const T = P.map(p => p.ms / 1000), L = .77 * Math.max(f.W, f.H), u = P.at(-1), X = P.map(p => p.x - p.sx + u.sx), Y = P.map(p => p.y - p.sy + u.sy), g = this.altura, propia = t.K.length ? mediana(t.K) : g, k = g && Math.abs(Math.log(g / propia)) > .3 ? propia : g, a = this.arriba; let v, // si lo demás contradice a este objeto (cuestas, tamaños raros), manda él
+      e, suelo = false;
+    // Si crece o encoge es que viene o se va: seguir su dibujo no lo nota, así que cuentan las cajas del reconocedor.
+    const Q = t.H.filter(q => f.ms - q.ms < 2500), crece = Q.length > 1 && Math.abs(Math.log(Q.at(-1).h / Q[0].h)) > .13; let corto = false;
+    if (a && k && t.baja > .06 && crece) {
+      const S = Q.map(q => { const r = this.#rayo(q.x - q.sx + u.sx, q.y - q.sy + u.sy, f), z = -punto(r, a); return z > .03 ? por(r, k / z) : null; }), tq = Q.map(q => q.ms / 1000);
+      if (S.length > 2 && S.every(Boolean) && tq.at(-1) - tq[0] > .4) { const R = [0, 1, 2].map(i => recta(tq, S.map(p => p[i]))); v = Math.hypot(...R.map(r => r[0])); e = Math.hypot(...R.map(r => r[1])); suelo = true; } else corto = true;
+    } else if (a && k && t.baja > .06) { // sobre el suelo, visto desde arriba o en cuesta de vista
+      const S = X.map((x, i) => { const r = this.#rayo(x, Y[i], f), q = -punto(r, a); return q > .03 ? por(r, k / q) : null; });
+      if (S.every(Boolean)) { const R = [0, 1, 2].map(i => recta(T, S.map(p => p[i]))); v = Math.hypot(...R.map(r => r[0])); e = Math.hypot(...R.map(r => r[1])); suelo = true; }
+    }
+    if (!suelo) { // de frente: distancia por el tamaño, y si se acerca, por cómo crece
+      const H = M[t.n][2], z = L * H / h0; let vz = 0, ez = 0; if (t.H.length > 2 && t.H.at(-1).ms - t.H[0].ms > 500) { [vz, ez] = recta(t.H.map(q => q.ms / 1000), t.H.map(q => L * H / (q.h * f.H))); if (Math.abs(vz) < 2.5 * ez) vz = 0; }
+      const tu = T.at(-1), Zt = i => (z + vz * (T[i] - tu)) / L, [x, ex] = recta(T, X.map((q, i) => (q - f.W / 2) * Zt(i))), [y, ey] = recta(T, Y.map((q, i) => (q - f.H / 2) * Zt(i))); v = Math.hypot(x, y, vz); e = Math.hypot(ex, ey, vz ? ez : 0);
+    }
+    v *= 3.6; e *= 3.6; const mv = Math.hypot(X.at(-1) - X[0], Y.at(-1) - Y[0]); t.fiable = !t.corta && e < Math.max(1.5, v * .2) && dur > .4; t.kmh = t.kmh == null ? v : t.kmh * .8 + v * .2;
+    t.quieto = !crece && mv < Math.max(1.2, .035 * h0) && t.kmh < 8 || !crece && t.kmh < 1.2; t.duda = corto || t.quieto && (t.veces < 2 || !t.H.length) || !t.quieto && t.kmh < 2.5 * e;
   }
 }

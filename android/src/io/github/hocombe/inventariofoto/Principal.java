@@ -24,6 +24,7 @@ public class Principal extends Activity {
     private PermissionRequest video;
     private OutputStream salida;
     private File temporal;
+    private Motor motor;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -46,6 +47,8 @@ public class Principal extends Activity {
         s.setAllowFileAccess(false); s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false); s.setTextZoom(100);
         web.addJavascriptInterface(new Puente(), "Android");
+        motor = new Motor(this, web);
+        if (Motor.sirve(this)) web.addJavascriptInterface(motor, "Motor");
         ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest r) { return servir(r.getUrl()); }
         });
@@ -140,7 +143,7 @@ public class Principal extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { motor.fin(); web.destroy(); super.onDestroy(); }
 
     /** Recibe a trozos el Excel o la copia y pregunta dónde guardarlo. */
     class Puente {

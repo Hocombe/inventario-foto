@@ -5,6 +5,27 @@ ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardw
 // Se guardan las dos sesiones: la rápida para el directo y la precisa para las fotos.
 const sesiones = new Map();
 let sesion = null, motor = '';
+
+// ---------- motor propio de Android ----------
+// La página habla con él, porque el puente no llega a los procesos en segundo plano.
+const encargos = new Map(), MIO = Math.random().toString(36).slice(2) + '-'; let vez = 0, familia = null;
+const nativo = (que, ...x) => new Promise((si, no) => { const id = MIO + ++vez; encargos.set(id, { si, no }); postMessage({ tipo: 'motor', que, id, x }); });
+const a64 = b => { if (b.toBase64) return b.toBase64(); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); };
+const de64 = t => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t); const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+async function abrirNativo(nombre) {
+  const r = await nativo('abrir', nombre);
+  return { nativa: true, inputNames: r.entradas, outputNames: r.salidas, release: () => nativo('cerrar', nombre), async run(e) {
+    const n = Object.keys(e), t = n.map(k => new Uint8Array(e[k].data.buffer, e[k].data.byteOffset, e[k].data.byteLength)), b = new Uint8Array(t.reduce((a, q) => a + q.length, 0)); let p = 0; for (const q of t) { b.set(q, p); p += q.length; }
+    const o = await nativo('correr', nombre, JSON.stringify(n.map(k => ({ n: k, d: e[k].dims, t: e[k].data instanceof Uint8Array ? 'u8' : 'f32' }))), a64(b)), y = de64(o.b);
+    return { [r.salidas[0]]: { dims: o.d, data: new Float32Array(y.buffer, y.byteOffset, y.byteLength / 4) } };
+  } };
+}
+/** Los colores de un lienzo, tal como los pide el motor en uso. */
+function colores(g, W, H) {
+  const d = g.getImageData(0, 0, W, H).data, N = W * H;
+  if (sesion.nativa) { const t = new Uint8Array(N * 3); for (let i = 0, j = 0; i < N; i++, j += 4) { t[i] = d[j]; t[i + N] = d[j + 1]; t[i + 2 * N] = d[j + 2]; } return { data: t, dims: [1, 3, H, W] }; }
+  const t = new Float32Array(N * 3); for (let i = 0, j = 0; i < N; i++, j += 4) { t[i] = d[j] / 255; t[i + N] = d[j + 1] / 255; t[i + 2 * N] = d[j + 2] / 255; } return new ort.Tensor('float32', t, [1, 3, H, W]);
+}
 const MINIMO = 0.12;
 
 async function bajar(url) {
@@ -23,14 +44,19 @@ async function bajar(url) {
   return b;
 }
 
-async function preparar(modelo, compatible) {
-  const clave = modelo + compatible;
+async function preparar(modelo, compatible, propio) {
+  const clave = modelo + !!propio + compatible;
   if (sesiones.has(clave)) { const g = sesiones.get(clave); sesiones.delete(clave); sesiones.set(clave, g); ({ sesion, motor } = g); return; }
   for (const [k, s] of sesiones) if (k.endsWith(!compatible)) { await s.sesion.release(); sesiones.delete(k); }
   // Como mucho dos reconocedores a la vez: en el móvil la memoria es poca. Sale el que hace más que no se usa.
   while (sesiones.size > 1) { const [k, s] = sesiones.entries().next().value; await s.sesion.release(); sesiones.delete(k); }
   sesion = null;
-  const datos = await bajar(`./modelo/${modelo.length > 1 ? modelo : 'inventario-' + modelo}.onnx`);
+  const nombre = modelo.length > 1 ? modelo : 'inventario-' + modelo;
+  if (propio) {
+    postMessage({ tipo: 'preparando' });
+    try { sesion = await abrirNativo(nombre); motor = 'motor de Android'; sesiones.set(clave, { sesion, motor }); return; } catch (e) { console.warn('Sin motor de Android:', e.message); sesion = null; }
+  }
+  const datos = await bajar(`./modelo/${nombre}.onnx`);
   postMessage({ tipo: 'preparando' });
   if (!compatible && navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null)) {
     try {
@@ -53,7 +79,9 @@ const iou = (a, b) => {
 };
 export function sinRepetir(cajas, limite) {
   const s = [];
-  for (const c of cajas.sort((a, b) => b.p - a.p)) if (!s.some(o => iou(o, c) > limite)) s.push(c);
+  const f = c => familia?.[c] ?? c, area = b => (b.x2 - b.x1) * (b.y2 - b.y1);
+  // Repetido: se solapa mucho con otro, o es de la misma familia y está casi entero dentro de otro de tamaño parecido.
+  for (const c of cajas.sort((a, b) => b.p - a.p)) if (!s.some(o => { const u = iou(o, c); if (u > limite) return true; if (u <= .3 || f(o.c) !== f(c.c)) return false; const A = area(o), B = area(c), i = u * (A + B) / (1 + u); return u > .45 || i / Math.min(A, B) > .8; })) s.push(c);
   return s;
 }
 
@@ -64,9 +92,7 @@ async function mirar(img, z, lado) {
   g.fillStyle = 'rgb(114,114,114)'; g.fillRect(0, 0, W, H);
   g.imageSmoothingQuality = 'high';
   g.drawImage(img, z.x, z.y, z.w, z.h, 0, 0, w, h);
-  const d = g.getImageData(0, 0, W, H).data, N = W * H, t = new Float32Array(N * 3);
-  for (let i = 0, j = 0; i < N; i++, j += 4) { t[i] = d[j] / 255; t[i + N] = d[j + 1] / 255; t[i + 2 * N] = d[j + 2] / 255; }
-  const sal = await sesion.run({ [sesion.inputNames[0]]: new ort.Tensor('float32', t, [1, 3, H, W]) });
+  const sal = await sesion.run({ [sesion.inputNames[0]]: colores(g, W, H) });
   const o = sal[sesion.outputNames[0]], [, , A] = o.dims, y = o.data, r = [];
   for (let a = 0; a < A; a++) {
     const p = y[4 * A + a], c = y[5 * A + a]; // El modelo ya da la mejor clase de cada punto.
@@ -82,13 +108,8 @@ async function mirar(img, z, lado) {
 }
 
 const lienzo = (W, H) => { const g = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true }); g.fillStyle = 'rgb(114,114,114)'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high'; return g; };
-function aTensor(g, W, H) {
-  const d = g.getImageData(0, 0, W, H).data, N = W * H, t = new Float32Array(N * 3);
-  for (let i = 0, j = 0; i < N; i++, j += 4) { t[i] = d[j] / 255; t[i + N] = d[j + 1] / 255; t[i + 2 * N] = d[j + 2] / 255; }
-  return new ort.Tensor('float32', t, [1, 3, H, W]);
-}
 /** Trozo cuadrado de la foto en S x S; lo que cae fuera queda gris. */
-function trozo(img, x, y, L, S) { const g = lienzo(S, S), k = S / L; g.setTransform(k, 0, 0, k, -x * k, -y * k); g.drawImage(img, 0, 0); g.resetTransform(); return aTensor(g, S, S); }
+function trozo(img, x, y, L, S) { const g = lienzo(S, S), k = S / L; g.setTransform(k, 0, 0, k, -x * k, -y * k); g.drawImage(img, 0, 0); g.resetTransform(); return colores(g, S, S); }
 
 /** El ejemplo, listo para compararlo: recorte centrado y su tamaño. `real` es lo que mide dentro del modelo. */
 const LE = 128;
@@ -129,30 +150,34 @@ async function especie(img, caja) {
 }
 
 let cola = Promise.resolve();
-onmessage = ({ data }) => { cola = cola.then(() => atender(data)); };
-async function atender({ id, blob, modelo, compatible, fondo, lado = 640, tarea, caja, ...mas }) {
+onmessage = ({ data }) => { if (data.motor) { const p = encargos.get(data.motor); encargos.delete(data.motor); data.r.error ? p?.no(new Error(data.r.error)) : p?.si(data.r); return; } cola = cola.then(() => atender(data)); };
+async function atender(m) { try { await hacer(m); } finally { if (m.blob instanceof ImageBitmap) m.blob.close(); } }
+async function hacer({ id, blob, modelo, compatible, fondo, lado = 640, detalle, tarea, caja, propio, ...mas }) {
   try {
+    familia ||= await (await fetch('modelo/clases.json')).json().then(L => { const F = [['coche', 'camioneta', 'furgoneta', 'camión', 'autobús'], ['cuchara', 'tenedor', 'cuchillo'], ['silla', 'sillón', 'sofá']]; return L.map((c, i) => { const k = F.findIndex(f => f.includes(c.uno)); return k < 0 ? i : 'f' + k; }); }).catch(() => null);
     if (tarea) {
-      await preparar(tarea === 'iguales' ? 'contador' : 'especies', compatible);
+      await preparar(tarea === 'iguales' ? 'contador' : 'especies', compatible, propio);
       const img = blob instanceof ImageBitmap ? blob : await createImageBitmap(blob), t0 = performance.now();
       const datos = tarea === 'iguales' ? { cajas: await iguales(img, caja, mas) } : { especies: await especie(img, caja) }; img.close();
       return postMessage({ tipo: 'listo', id, motor, ms: Math.round(performance.now() - t0), ...datos });
     }
-    await preparar(modelo, compatible);
-    // Más resolución encuentra más, pero en el procesador tardaría demasiado.
-    if (motor === 'procesador') lado = Math.min(lado, 640);
-    const img = blob instanceof ImageBitmap ? blob : await createImageBitmap(blob), { width: w, height: h } = img, zonas = [{ x: 0, y: 0, w, h }];
-    if (fondo) {
-      const tw = w * 0.6, th = h * 0.6;
-      for (const x of [0, w - tw]) for (const y of [0, h - th]) zonas.push({ x, y, w: tw, h: th });
-    }
-    const t0 = performance.now(); let todas = [];
+    await preparar(modelo, compatible, propio);
+    const img = blob instanceof ImageBitmap ? blob : await createImageBitmap(blob), { width: w, height: h } = img, t0 = performance.now(), lento = motor === 'procesador';
+    // En una foto se mira dos veces: a tamaño normal, que acierta mejor con lo grande, y ampliada, de donde solo se toma lo pequeño y claro.
+    // Medido en 320 fotos etiquetadas: usar solo la ampliada parte los objetos grandes y acierta mucho menos.
+    const zonas = [{ x: 0, y: 0, w, h, S: lado }];
+    if (fondo) { const tw = w * 0.6, th = h * 0.6; for (const x of [0, w - tw]) for (const y of [0, h - th]) zonas.push({ x, y, w: tw, h: th, S: lento ? 640 : 960 }); }
+    if (detalle && !lento && Math.max(w, h) > lado * 1.3) zonas.push({ x: 0, y: 0, w, h, S: 1280 });
+    let todas = []; const L = Math.max(w, h), area = b => (b.x2 - b.x1) * (b.y2 - b.y1);
+    const dentro = (a, b) => Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1)) * Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1)) / Math.min(area(a), area(b)), fam = c => familia?.[c] ?? c;
     for (let i = 0; i < zonas.length; i++) {
-      postMessage({ tipo: 'mirando', i: i + 1, de: zonas.length });
-      try { todas.push(...await mirar(img, zonas[i], lado)); }
-      catch (e) { if (lado <= 640) throw e; console.warn('No cabe el tamaño grande:', e.message); lado = 640; todas.push(...await mirar(img, zonas[i], lado)); }
+      const z = zonas[i]; postMessage({ tipo: 'mirando', i: i + 1, de: zonas.length }); let r;
+      try { r = await mirar(img, z, z.S); } catch (e) { if (!i) throw e; console.warn('No cabe el tamaño grande:', e.message); for (const [k, s] of sesiones) if (s.sesion === sesion) sesiones.delete(k); await sesion.release?.().catch?.(() => {}); break; } // tras quedarse sin memoria no es de fiar: se abre otra
+      if (i) { // si ya hay varios claros de lo mismo (coches en una calle), valen también los pequeños menos claros
+        const base = todas, k = {}; for (const o of base) if (o.p >= .4) k[fam(o.c)] = (k[fam(o.c)] || 0) + 1; r = r.filter(b => (b.p >= .45 || b.p >= .3 && k[fam(b.c)] >= 4) && Math.max(b.x2 - b.x1, b.y2 - b.y1) < L * .25 && !base.some(o => o.p >= .3 && fam(o.c) === fam(b.c) && dentro(o, b) > .7)); }
+      todas = todas.concat(r);
     }
-    if (fondo) todas = sinRepetir(todas, 0.5);
+    if (zonas.length > 1) todas = sinRepetir(todas, 0.5);
     img.close();
     postMessage({ tipo: 'listo', id, motor, ms: Math.round(performance.now() - t0), cajas: todas.map(b => ({ c: b.c, p: b.p, x1: b.x1 / w, y1: b.y1 / h, x2: b.x2 / w, y2: b.y2 / h })) });
   } catch (e) { postMessage({ tipo: 'error', id, mensaje: e.message || String(e) }); }

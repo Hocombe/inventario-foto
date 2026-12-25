@@ -1,5 +1,5 @@
 import { todos, uno, guardar, borrar, nuevoId, cuenta, totales, comparar, sinTildes, copia, restaurar } from './datos.js';
-import { Radar, ALTO, temblor } from './velocidad.js';
+import { Radar, ALTO } from './velocidad.js';
 import { especies, interpretar } from './especies.js';
 import { zip } from './zip.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -50,20 +50,24 @@ const campo = (t, n, v = '', extra = '') => `<label class="campo"><span>${t}</sp
 const LISTA = `<datalist id="nombres">${CLASES.map(c => `<option value="${esc(c.uno)}">`).join('')}</datalist>`;
 
 // ---------- detector ----------
+// En el .apk los cálculos los hace el motor propio de Android (Motor.java); el proceso del reconocedor se lo pide a la página.
+const PROPIO = !!window.Motor; window.__motor = (motor, r) => obrero?.postMessage({ motor, r });
 let obrero, espera = new Map(), progreso = () => {};
+const LADO_FOTO = 640;
 const contarIguales = (blob, caja, alAvanzar, mas = {}) => detectar(blob, false, alAvanzar, mas.directo, { tarea: 'iguales', caja, ...mas });
 const queEspecie = (blob, caja, alAvanzar) => detectar(blob, false, alAvanzar, false, { tarea: 'especies', caja });
 function detectar(blob, fondo, alAvanzar, directo, mas) {
   if (!obrero) {
     obrero = new Worker('detector.js', { type: 'module' });
     obrero.onmessage = ({ data: d }) => {
+      if (d.tipo === 'motor') { try { window.Motor[d.que](...(d.que === 'cerrar' ? [] : [d.id]), ...d.x); if (d.que === 'cerrar') __motor(d.id, {}); } catch (e) { __motor(d.id, { error: e.message }); } return; }
       if (d.tipo === 'listo' || d.tipo === 'error') { const p = espera.get(d.id); espera.delete(d.id); d.tipo === 'listo' ? p?.si(d) : p?.no(new Error(d.mensaje)); } else progreso(d);
     };
     obrero.onerror = () => { for (const p of espera.values()) p.no(new Error('El reconocimiento se ha detenido. Prueba el modelo rápido en Ajustes.')); espera.clear(); obrero.terminate(); obrero = null; };
   }
   progreso = alAvanzar;
   const id = nuevoId();
-  return new Promise((si, no) => { espera.set(id, { si, no }); obrero.postMessage({ id, blob, fondo, modelo: directo ? 's' : L.modelo || 'm', lado: directo || (fondo ? 640 : 800), compatible: L.compatible === '1', ...mas }, blob instanceof ImageBitmap ? [blob] : []); });
+  return new Promise((si, no) => { espera.set(id, { si, no }); obrero.postMessage({ id, blob, fondo, modelo: directo ? 's' : L.modelo || 'm', lado: directo || LADO_FOTO, detalle: !directo, compatible: L.compatible === '1', propio: PROPIO && L.sinmotor !== '1', ...mas }, blob instanceof ImageBitmap ? [blob] : []); });
 }
 async function reducir(archivo, lado = 1920) {
   let b; try { b = await createImageBitmap(archivo, { imageOrientation: 'from-image' }); } catch { throw new Error('No se puede leer esa imagen. Prueba con JPG o PNG.'); }
@@ -165,7 +169,7 @@ function leerCodigo(fin) {
 function marcos(c, ancho, alto, cajas) {
   const e = devicePixelRatio || 1, em = parseFloat(getComputedStyle(document.documentElement).fontSize) * e; c.width = ancho * e; c.height = alto * e;
   const g = c.getContext('2d'); g.font = `700 ${em * .85}px system-ui,sans-serif`; g.textBaseline = 'middle';
-  let num = 0; const pt = Math.max(em * .62, Math.min(em * .95, c.width * .02));
+  const rotulos = []; let num = 0; const pt = Math.max(em * .62, Math.min(em * .95, c.width * .02));
   for (const [b, el] of cajas) {
     if (b.igual && !el) { // Los iguales llevan un punto numerado: se repasan mejor que con recuadros.
       const x = (b.x1 + b.x2) / 2 * c.width, y = (b.y1 + b.y2) / 2 * c.height, r = Math.min(pt, Math.max(4 * e, Math.min(b.x2 - b.x1, (b.y2 - b.y1) * c.height / c.width) * c.width * .45)); num++;
@@ -174,7 +178,8 @@ function marcos(c, ancho, alto, cajas) {
     }
     const x = b.x1 * c.width, y = b.y1 * c.height, w = (b.x2 - b.x1) * c.width, h = (b.y2 - b.y1) * c.height, col = color(b.n);
     g.lineWidth = (el ? 5 : 2.5) * e; g.strokeStyle = '#000'; g.strokeRect(x - e, y - e, w + 2 * e, h + 2 * e); g.strokeStyle = el ? '#fff' : col; g.strokeRect(x, y, w, h);
-    const tx = b.t || b.n, tw = g.measureText(tx).width + em * .5; if (!b.mudo && (el || b.t || w > tw * .7)) { const ty = Math.max(0, y); g.fillStyle = col; g.fillRect(x, ty, tw, em * 1.2); g.fillStyle = '#000'; g.fillText(tx, x + em * .25, ty + em * .62); }
+    const tx = b.t || b.n, tw = g.measureText(tx).width + em * .5; if (!b.mudo && (el || b.t || w > tw * .7)) { const ty = Math.max(0, y); if (!el && !b.t && rotulos.some(q => x < q[0] + q[2] && x + tw > q[0] && Math.abs(ty - q[1]) < em * 1.2)) continue; rotulos.push([x, ty, tw]); // sin rótulos encima de otros: el color ya dice qué es
+      g.fillStyle = col; g.fillRect(x, ty, tw, em * 1.2); g.fillStyle = '#000'; g.fillText(tx, x + em * .25, ty + em * .62); }
   }
 }
 const frase = t => Object.entries(t).map(([n, k]) => `<span class="ficha"><span class="punto" style="background:${color(n)}"></span><b>${k}</b> ${esc(plural(n, k))}</span>`).join('');
@@ -234,6 +239,9 @@ export function seguir(pistas, vistas) {
   return [...pistas.filter(t => t.faltas <= (t.veces > 1 ? 2 : 0)), ...libres.map(d => ({ ...d, veces: 1, faltas: 0 }))];
 }
 
+// Hacia dónde queda el cielo, según el móvil: hace falta para saber a qué distancia está el suelo que se ve.
+let peso3 = null; addEventListener('devicemotion', e => { const g = e.accelerationIncludingGravity; if (g?.x == null) return; const n = [g.x, g.y, g.z]; peso3 = peso3 ? peso3.map((v, i) => v * .85 + n[i] * .15) : n; });
+function arriba() { if (!peso3) return null; const l = Math.hypot(...peso3); if (l < 7 || l > 12.5) return null; const [x, y, z] = peso3.map(v => v / l), a = screen.orientation?.angle || 0; return a === 90 ? [-y, x, z] : a === 270 ? [y, -x, z] : a === 180 ? [-x, -y, z] : [x, y, z]; }
 const MODOS = {
   contar: ['Contar', '¿Qué quieres contar?', 'Enciende la cámara y apunta, o haz una foto.'],
   iguales: ['Iguales', 'Contar muchos iguales', 'Para tornillos, fruta, latas, ropa… Enciende la cámara y rodea uno con el dedo.'],
@@ -246,7 +254,7 @@ const VISTAS = {
     vista.innerHTML = `<div class="lienzo directo oculto" id="caja"><video id="vivo" playsinline muted></video><canvas id="cv"></canvas></div>
     <div id="modos" class="fila" role="group" aria-label="Qué hacer con la cámara">${Object.entries(MODOS).map(([k, [t]]) => `<button data-modo="${k}">${t}</button>`).join('')}</div><div id="ahora" class="panel vacio"></div>
     <div class="fila mandos"><button class="pri" id="enc">Encender la cámara</button><label class="boton" id="lf">Hacer foto<input type="file" accept="image/*" capture="environment" id="cam" class="oculto"></label><label class="boton" id="lg">Elegir foto<input type="file" accept="image/*" multiple id="gal" class="oculto"></label></div><p class="suave" id="pie">Las imágenes no salen de este dispositivo.</p>`;
-    const raiz = document.documentElement; let toque = null, claves = '', flujo = null, viva = 0, solo = '', pistas = [], lado = 480, modo = MODOS[L.modo] ? L.modo : 'contar', ej = null, extra = null, radar = null, gris = null, medias = [], ultima = null;
+    const raiz = document.documentElement; let toque = null, claves = '', flujo = null, viva = 0, pausada = false, solo = '', pistas = [], lado = 480, modo = MODOS[L.modo] ? L.modo : 'contar', ej = null, extra = null, radar = null, medias = [], ultima = null;
     const v = $('#vivo'), ahora = $('#ahora'), enc = $('#enc');
     const apagar = () => { viva++; flujo?.getTracks().forEach(t => t.stop()); flujo = null; pistas = []; v.srcObject = null; raiz.classList.remove('envivo'); };
     // La caja toma la forma exacta de la imagen: así llena la pantalla y los marcos cuadran, también al girar el móvil.
@@ -265,7 +273,7 @@ const VISTAS = {
     ahora.onpointercancel = () => { toque = null; };
     ahora.onpointerup = e => { const q = toque; toque = null; if (q && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) { solo = solo === q.n ? '' : q.n; mostrar(); } };
     ahora.onkeydown = e => { const b = (e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-n]'); if (b) { e.preventDefault(); solo = solo === b.dataset.n ? '' : b.dataset.n; mostrar(); } };
-    const limpiar = () => { ej = extra = radar = gris = ultima = null; pistas = []; medias = []; solo = ''; claves = ''; marcos($('#cv'), v.clientWidth, v.clientHeight, []); $('#caja').classList.toggle('rodear', modo === 'iguales'); };
+    const limpiar = () => { ej = extra = radar = ultima = null; pistas = []; medias = []; solo = ''; claves = ''; marcos($('#cv'), v.clientWidth, v.clientHeight, []); $('#caja').classList.toggle('rodear', modo === 'iguales'); };
     const cambiar = m => { modo = L.modo = m; for (const b of $$('[data-modo]')) { b.classList.toggle('on', b.dataset.modo === m); b.setAttribute('aria-pressed', b.dataset.modo === m); } limpiar(); if (flujo) ahora.innerHTML = m === 'iguales' ? RODEA : '<p id="fd">Un momento…</p>'; else reposo(); };
     const RODEA = '<p><b>Rodea con el dedo uno entero.</b> Contaré los que sean iguales.</p>';
     // Rodear un objeto en directo: la imagen se para mientras se dibuja, para que el recuadro caiga donde toca.
@@ -279,10 +287,11 @@ const VISTAS = {
     };
     const pinta = lista => marcos($('#cv'), v.clientWidth, v.clientHeight, lista);
     const gc = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    const chico = () => { const W = 128, H = Math.max(16, Math.round(128 * v.videoHeight / v.videoWidth)); gc.canvas.width = W; gc.canvas.height = H; gc.drawImage(v, 0, 0, W, H); const d = gc.getImageData(0, 0, W, H).data, g = new Float32Array(W * H); for (let i = 0; i < g.length; i++) g[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11; return { g, W, H }; };
+    const chico = () => { const k = 320 / Math.max(v.videoWidth, v.videoHeight), W = Math.round(v.videoWidth * k), H = Math.round(v.videoHeight * k); gc.canvas.width = W; gc.canvas.height = H; gc.drawImage(v, 0, 0, W, H); const d = gc.getImageData(0, 0, W, H).data, g = new Float32Array(W * H); for (let i = 0; i < g.length; i++) g[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11; return { g, W, H }; };
     /** Una vuelta de cámara en cada modo. Devuelve lo que tardó el reconocedor. */
+    const imagen = l => { const k = Math.min(1, l / Math.max(v.videoWidth, v.videoHeight)); return createImageBitmap(v, { resizeWidth: Math.round(v.videoWidth * k), resizeHeight: Math.round(v.videoHeight * k), resizeQuality: 'medium' }); };
     const PASO = {
-      async contar(av) { const d = await detectar(await createImageBitmap(v), false, av, lado); if (modo !== 'contar') return d; pistas = seguir(pistas, conNombre(d.cajas.filter(b => b.p >= .3))); mostrar(); return d; },
+      async contar(av) { const d = await detectar(await imagen(lado), false, av, lado); if (modo !== 'contar') return d; pistas = seguir(pistas, conNombre(d.cajas.filter(b => b.p >= .3))); mostrar(); return d; },
       async iguales(av) {
         if (!ej) { await new Promise(r => setTimeout(r, 120)); return null; }
         const m = ej, im = m.primera || await createImageBitmap(v); m.primera = null; const d = await contarIguales(im, m.caja, av, { directo: 640, clave: m.clave }); if (m !== ej || modo !== 'iguales') return d;
@@ -299,12 +308,21 @@ const VISTAS = {
         ahora.innerHTML = `<p class="grande"><span><b class="nombre">${esc(r.titulo)}</b></span></p><p>${r.sci ? `<i>${esc(r.sci)}</i> · ` : ''}${r.nivel === 'duda' ? 'Acércate más o cambia de ángulo.' : `seguridad ${Math.round(r.seguridad * 100)} %`}</p>${r.otras.length ? `<p class="suave">${r.nivel === 'especie' ? 'O quizá' : 'Se parece a'}: ${r.otras.map(e => esc(e.es || e.sci)).join(', ')}.</p>` : ''}${r.comer ? '<p class="suave">No lo uses para decidir si algo se puede comer.</p>' : ''}`; return { ...d, ms: d.ms + q.ms };
       },
       async velocidad(av) {
-        const t = performance.now(), g = chico(), d = await detectar(await createImageBitmap(v), false, av, lado); if (modo !== 'velocidad') return d;
-        radar ||= new Radar(); const b = conNombre(d.cajas.filter(b => b.p >= .3)).filter(b => ALTO[b.n]), mano = gris?.W === g.W && gris.H === g.H ? temblor(gris.g, g.g, g.W, g.H, [...b, ...radar.pistas]) : { x: 0, y: 0 }; gris = g; if (mano.brusco) { radar = new Radar(); ultima = null; }
-        const ps = radar.mirar(b, t, v.videoWidth / v.videoHeight, mano).filter(p => !p.faltas && p.veces > 1), km = p => p.kmh == null ? null : p.quieto ? 0 : Math.round(p.kmh); pinta(ps.map(p => [{ ...p, t: km(p) ? `${km(p)} km/h` : p.n }, false]));
-        const mov = ps.filter(p => km(p)).sort((a, b) => b.kmh - a.kmh), pq = ps.filter(p => km(p) === 0).length; if (mov[0]) ultima = { t, n: mov[0].n, k: km(mov[0]) }; else if (ultima && t - ultima.t > 4000) ultima = null;
-        ahora.innerHTML = mano.brusco ? '<p><b>Sujeta el móvil quieto</b> para poder medir.</p>' : mov.length ? `<p class="grande"><b>${km(mov[0])}</b> <span>km/h, ${esc(mov[0].n)}${mov[0].fiable ? '' : ' (poco seguro)'}</span></p>${mov.length > 1 ? `<div class="fila">${mov.slice(1, 6).map(p => `<span class="ficha">${esc(p.n)} <b>${km(p)}</b> km/h</span>`).join('')}</div>` : ''}<p class="suave">Aproximada: supone el tamaño normal de cada objeto.</p>` : ultima ? `<p class="grande"><b>${ultima.k}</b> <span>km/h, ${esc(ultima.n)}</span></p><p class="suave">Última medida.</p>` : `<p>${ps.length ? pq ? 'Lo que veo está parado.' : 'Midiendo…' : 'Apunta a un coche, una persona, una bicicleta o un animal que se mueva.'}</p>`; return d;
+        // El reconocedor trabaja por su lado; mientras, se mide en cada imagen que da la cámara.
+        const r = radar ||= new Radar(), va = () => modo === 'velocidad' && radar === r && flujo, cuadro = () => { const g = chico(), t = performance.now(); r.arriba = arriba(); r.cuadro(g.g, g.W, g.H, t); return t; };
+        let d = null, mal = null; const l = Math.max(lado, 416), t0 = cuadro(), im = await imagen(l);
+        detectar(im, false, av, l).then(x => { d = x; }, e => { mal = e; });
+        do { await siguiente(); if (!va()) return d; cuadro(); medidas(r); } while (!d && !mal); if (mal) throw mal;
+        r.ver(conNombre(d.cajas.filter(b => b.p >= .3)).filter(b => ALTO[b.n]), t0); medidas(r); return d;
       },
+    };
+    const siguiente = () => new Promise(r => { const f = setTimeout(r, 200), y = () => { clearTimeout(f); r(); }; v.requestVideoFrameCallback ? v.requestVideoFrameCallback(y) : requestAnimationFrame(y); });
+    let escrito = 0;
+    const medidas = r => {
+      const t = performance.now(), ps = r.pistas, brusco = t - r.brusco < 500 && r.brusco > 0, km = p => p.kmh == null || p.duda ? null : p.quieto ? 0 : Math.round(p.kmh); pinta(ps.map(p => [{ ...p, t: km(p) ? `${km(p)} km/h` : p.n }, false]));
+      const mov = brusco ? [] : ps.filter(p => km(p)).sort((a, b) => b.kmh - a.kmh); if (mov[0]) ultima = { t, n: mov[0].n, k: km(mov[0]) }; else if (ultima && t - ultima.t > 4000) ultima = null;
+      if (t - escrito < 250 || (!r.tarda && $('#fd'))) return; escrito = t; // el número grande no baila: se escribe cuatro veces por segundo
+      ahora.innerHTML = brusco && !ultima ? '<p><b>Sujeta el móvil quieto</b> para poder medir.</p>' : mov.length ? `<p class="grande"><b>${km(mov[0])}</b> <span>km/h, ${esc(mov[0].n)}${mov[0].fiable ? '' : ' (poco seguro)'}</span></p>${mov.length > 1 ? `<div class="fila">${mov.slice(1, 6).map(p => `<span class="ficha">${esc(p.n)} <b>${km(p)}</b> km/h</span>`).join('')}</div>` : ''}<p class="suave">Aproximada: supone el tamaño normal de cada objeto.</p>` : ultima ? `<p class="grande"><b>${ultima.k}</b> <span>km/h, ${esc(ultima.n)}</span></p><p class="suave">Última medida.</p>` : `<p>${ps.length ? ps.some(p => km(p) === 0) && ps.every(p => km(p) === 0 || p.corta) ? 'Lo que veo está parado.' : 'Midiendo…' : 'Apunta a un coche, una persona, una bicicleta o un animal que se mueva.'}</p>`;
     };
     const peso = b => b.p * Math.sqrt((b.x2 - b.x1) * (b.y2 - b.y1)) * (1 - Math.min(.7, Math.hypot((b.x1 + b.x2) / 2 - .5, (b.y1 + b.y2) / 2 - .5)));
     const encender = async () => {
@@ -322,16 +340,16 @@ const VISTAS = {
         if (!v.videoWidth) { await new Promise(r => setTimeout(r, 60)); continue; }
         try {
           const t0 = performance.now(), d = await PASO[modo](a => { const p = $('#fd'); if (p && a.tipo === 'descarga') p.textContent = `Cargando el reconocedor: ${(a.n / 1e6).toFixed(0)}${a.total ? ' de ' + (a.total / 1e6).toFixed(0) : ''} MB`; else if (p) p.textContent = a.tipo === 'preparando' ? 'Preparando el reconocedor… Puede tardar un poco.' : 'Buscando objetos…'; }); if (!d) continue;
-          $('#pie').textContent = `${(1000 / (performance.now() - t0)).toLocaleString('es-ES', { maximumFractionDigits: 1 })} imágenes por segundo. La foto guardada se mira con más detalle.`;
+          $('#pie').textContent = `${(1000 / (performance.now() - t0)).toLocaleString('es-ES', { maximumFractionDigits: 1 })} imágenes por segundo, ${d.motor}. La foto guardada se mira con más detalle.`;
           // Se ajusta solo a la velocidad del móvil.
-          if (d.ms > 700 && ++lentas > 2 && lado > 320) { lado -= 80; lentas = 0; } else if (d.ms < 120 && lado < 640) lado += 32;
+          if (modo === 'especie' || modo === 'iguales') continue; if (d.ms > 900) { if (++lentas > 2 && lado > 384) { lado -= 48; lentas = 0; } } else if (d.ms < 200 && lado < 640) lado += 32;
           await new Promise(r => requestAnimationFrame(r));
         } catch (e) { if (!sigue()) return; fallo(e); reposo(); return; }
       }
     };
     enc.onclick = () => { if (flujo) { L.camara = '0'; reposo(); } else encender(); };
     $('#cam').onchange = $('#gal').onchange = e => { const a = [...e.target.files]; e.target.value = ''; fotoRapida(a); };
-    const oculta = () => { if (document.hidden && flujo) { apagar(); viva = -1e9; } else if (!document.hidden && viva < 0) { viva = 0; $('#foto')?.remove(); encender(); } };
+    const oculta = () => { if (document.hidden && flujo) { apagar(); pausada = true; } else if (!document.hidden && pausada) { pausada = false; $('#foto')?.remove(); encender(); } };
     document.addEventListener('visibilitychange', oculta); alSalir = () => { document.removeEventListener('visibilitychange', oculta); apagar(); };
     for (const b of $$('[data-modo]')) b.onclick = () => cambiar(b.dataset.modo); cambiar(modo); if (L.camara === '1') encender();
   },
@@ -483,12 +501,12 @@ const VISTAS = {
   },
   async ajustes(_, __, vale) {
     const uso = await navigator.storage?.estimate?.().catch(() => null), local = ['127.0.0.1', 'localhost'].includes(location.hostname), nc = (await todos('fotos')).filter(corregida).length; if (!vale()) return;
-    vista.innerHTML = `<div class="cab"><h2>Ajustes</h2></div><div class="rejilla" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))"><div class="panel"><h3>Reconocimiento</h3><label class="campo"><span>Modelo</span><select id="mod"><option value="m">Preciso (43 MB)</option><option value="s">Rápido (20 MB), para móviles modestos</option></select></label><label class="fila"><input type="checkbox" id="comp" style="width:1.4rem;height:1.4rem"> Modo compatible (más lento, si algo falla)</label></div>
+    vista.innerHTML = `<div class="cab"><h2>Ajustes</h2></div><div class="rejilla" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))"><div class="panel"><h3>Reconocimiento</h3><label class="campo"><span>Modelo</span><select id="mod"><option value="m">Preciso (43 MB)</option><option value="s">Rápido (20 MB), para móviles modestos</option></select></label><label class="fila"><input type="checkbox" id="comp" style="width:1.4rem;height:1.4rem"> ${PROPIO ? 'No usar el motor de Android (más lento, solo si algo falla)' : 'Modo compatible (más lento, si algo falla)'}</label></div>
     <div class="panel"><h3>Qué quieres contar</h3><p>Reconoce ${CLASES.length} tipos de objeto. Quita los grupos que no te interesen.</p>${GRUPOS.map(g => `<label class="fila"><input type="checkbox" data-g="${esc(g)}" style="width:1.4rem;height:1.4rem"> ${esc(g)} <span class="suave">(${CLASES.filter(c => c.grupo === g).length})</span></label>`).join('')}<div class="fila" style="margin-top:.7rem"><button id="gt">Contar todo</button><button id="lista">Ver la lista de objetos</button></div></div>
     <div class="panel"><h3>Tus datos</h3><p>Están solo en ${window.Android ? 'esta aplicación' : 'este navegador'}${uso?.usage ? `, y ocupan ${(uso.usage / 1e6).toFixed(0)} MB con el reconocedor` : ''}. Si ${window.Android ? 'desinstalas la aplicación o borras sus datos' : 'borras los datos del navegador'}, se pierden: guarda copias.</p><div class="fila"><button class="pri" id="copia">Guardar copia</button><label class="boton">Recuperar copia<input type="file" id="rec" accept=".json,application/json" class="oculto"></label><button id="xls">Exportar a Excel</button></div></div>
     <div class="panel"><h3>Enseñarle tus objetos</h3><p>Cada foto que corriges sirve para que aprenda. Exporta tus fotos corregidas, cópialas al ordenador y se puede volver a entrenar con ellas.</p><button id="corr">Exportar fotos corregidas${nc ? ` (${nc})` : ''}</button><p class="suave">El archivo lleva las fotos completas. No se envía a ningún sitio: tú decides dónde guardarlo.</p></div>
-    <div class="panel"><h3>Acerca de</h3><p>Inventario con Foto 1.4.0<br>Aplicación creada por Jose Ferreirós Ferro.</p><p>Software libre con licencia AGPL-3.0. Usa YOLOE de Ultralytics y Birder. <a href="https://github.com/Hocombe/inventario-foto" target="_blank" rel="noopener">Código fuente</a> · <a href="LICENCIAS.txt" target="_blank" rel="noopener">Ver licencias</a></p>${local ? '<button id="fin" class="mal">Cerrar la aplicación</button>' : ''}</div></div>`;
-    $('#mod').value = L.modelo || 'm'; $('#mod').onchange = e => { L.modelo = e.target.value; aviso('Se usará en la próxima foto'); }; $('#comp').checked = L.compatible === '1'; $('#comp').onchange = e => { L.compatible = e.target.checked ? '1' : '0'; };
+    <div class="panel"><h3>Acerca de</h3><p>Inventario con Foto 1.5.0<br>Aplicación creada por Jose Ferreirós Ferro.</p><p>Software libre con licencia AGPL-3.0. Usa YOLOE de Ultralytics y Birder. <a href="https://github.com/Hocombe/inventario-foto" target="_blank" rel="noopener">Código fuente</a> · <a href="LICENCIAS.txt" target="_blank" rel="noopener">Ver licencias</a></p>${local ? '<button id="fin" class="mal">Cerrar la aplicación</button>' : ''}</div></div>`;
+    $('#mod').value = L.modelo || 'm'; $('#mod').onchange = e => { L.modelo = e.target.value; aviso('Se usará en la próxima foto'); }; { const k = PROPIO ? 'sinmotor' : 'compatible'; $('#comp').checked = L[k] === '1'; $('#comp').onchange = e => { L[k] = e.target.checked ? '1' : '0'; }; }
     const gs = $$('[data-g]'); for (const c of gs) { c.checked = !sinGrupos().has(c.dataset.g); c.onchange = () => { L.sinGrupos = JSON.stringify(gs.filter(x => !x.checked).map(x => x.dataset.g)); aviso('Se aplicará a partir de ahora'); }; }
     $('#gt').onclick = () => { for (const c of gs) c.checked = true; L.sinGrupos = '[]'; aviso('Se contará todo'); }; $('#lista').onclick = verLista; $('#corr').onclick = () => exportarCorregidas().catch(fallo);
     $('#copia').onclick = async () => { try { await bajar(await copia(), `inventario-copia-${new Date().toISOString().slice(0, 10)}.json`); } catch (e) { fallo(e); } }; $('#xls').onclick = () => excel().catch(fallo);

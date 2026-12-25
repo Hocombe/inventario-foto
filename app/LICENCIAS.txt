@@ -15,7 +15,8 @@ El identificador de especies (modelo/especies.onnx) es hieradet_d_small_dino-v2-
 https://gitlab.com/birder/birder), entrenado con iNaturalist 2021 y convertido aquí a ONNX con los pesos en 16 bits.
 Texto de la licencia Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0
 Los nombres comunes de las especies proceden de la taxonomía de iNaturalist (https://www.inaturalist.org/taxa).
-ONNX Runtime Web - Microsoft - MIT (https://github.com/microsoft/onnxruntime)
+ONNX Runtime Web y, en la aplicación de Android, ONNX Runtime para Android 1.32.0 - Microsoft - MIT
+(https://github.com/microsoft/onnxruntime)
 
 === ExcelJS ===
 The MIT License (MIT)
