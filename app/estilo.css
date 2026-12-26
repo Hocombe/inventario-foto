@@ -41,3 +41,6 @@ progress{width:100%;height:1rem;accent-color:var(--acento)}mark{background:#ffe2
 .rodear{touch-action:none;cursor:crosshair}.directo.rodear canvas{touch-action:none}
 .familias{margin:.2rem 0 .5rem;width:100%}.familias b{font-size:1.25em}#ahora .grande .nombre{font-size:1.6rem;line-height:1.15}
 @media(max-width:59.99rem){.envivo #modos{position:absolute;z-index:2;top:calc(.5rem + env(safe-area-inset-top));left:.5rem;right:.5rem;margin:0}.envivo #modos button:not(.on){background:#000a;color:#fff;border-color:#fff6}}
+/* 1.6: marcar una distancia para la velocidad */
+#regla{margin-top:.5rem}#regla>*{flex:1 1 auto;justify-content:center}#mm{flex:1 1 5rem;min-width:0;width:5rem;font-size:1.3rem}#ahora label{display:block;margin-bottom:.4rem}
+@media(max-width:59.99rem){.envivo #regla{order:1;position:relative;margin:0}.envivo #regla button{background:#000a;color:#fff;border-color:#fff6}.envivo #ahora .fila:has(#mm){width:auto;min-width:0}.envivo #ahora #mm{color:#13282b;background:#fff}}

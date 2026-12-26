@@ -252,14 +252,14 @@ const MODOS = {
 const VISTAS = {
   async camara(_, __, vale) {
     vista.innerHTML = `<div class="lienzo directo oculto" id="caja"><video id="vivo" playsinline muted></video><canvas id="cv"></canvas></div>
-    <div id="modos" class="fila" role="group" aria-label="Qué hacer con la cámara">${Object.entries(MODOS).map(([k, [t]]) => `<button data-modo="${k}">${t}</button>`).join('')}</div><div id="ahora" class="panel vacio"></div>
+    <div id="modos" class="fila" role="group" aria-label="Qué hacer con la cámara">${Object.entries(MODOS).map(([k, [t]]) => `<button data-modo="${k}">${t}</button>`).join('')}</div><div id="ahora" class="panel vacio"></div><div id="regla" class="fila oculto"></div>
     <div class="fila mandos"><button class="pri" id="enc">Encender la cámara</button><label class="boton" id="lf">Hacer foto<input type="file" accept="image/*" capture="environment" id="cam" class="oculto"></label><label class="boton" id="lg">Elegir foto<input type="file" accept="image/*" multiple id="gal" class="oculto"></label></div><p class="suave" id="pie">Las imágenes no salen de este dispositivo.</p>`;
-    const raiz = document.documentElement; let toque = null, claves = '', flujo = null, viva = 0, pausada = false, solo = '', pistas = [], lado = 480, modo = MODOS[L.modo] ? L.modo : 'contar', ej = null, extra = null, radar = null, medias = [], ultima = null;
+    const raiz = document.documentElement; let toque = null, claves = '', flujo = null, viva = 0, pausada = false, solo = '', pistas = [], lado = 480, modo = MODOS[L.modo] ? L.modo : 'contar', ej = null, extra = null, radar = null, medias = [], ultima = null, marca = null;
     const v = $('#vivo'), ahora = $('#ahora'), enc = $('#enc');
     const apagar = () => { viva++; flujo?.getTracks().forEach(t => t.stop()); flujo = null; pistas = []; v.srcObject = null; raiz.classList.remove('envivo'); };
     // La caja toma la forma exacta de la imagen: así llena la pantalla y los marcos cuadran, también al girar el móvil.
     v.onresize = () => { if (v.videoWidth) $('#caja').style.setProperty('--r', v.videoWidth / v.videoHeight); };
-    const reposo = () => { apagar(); $('#caja').classList.add('oculto'); $('#lf').classList.remove('oculto'); $('#lg').classList.remove('oculto'); $('#foto')?.remove(); enc.textContent = 'Encender la cámara'; enc.classList.add('pri'); $('.mandos').before(ahora); ahora.className = 'panel vacio'; ahora.innerHTML = `<h2>${MODOS[modo][1]}</h2><p>${MODOS[modo][2]}</p>`; $('#pie').textContent = 'Las imágenes no salen de este dispositivo.'; };
+    const reposo = () => { marca = null; apagar(); $('#regla').classList.add('oculto'); $('#caja').classList.add('oculto'); $('#lf').classList.remove('oculto'); $('#lg').classList.remove('oculto'); $('#foto')?.remove(); enc.textContent = 'Encender la cámara'; enc.classList.add('pri'); $('.mandos').before(ahora); ahora.className = 'panel vacio'; ahora.innerHTML = `<h2>${MODOS[modo][1]}</h2><p>${MODOS[modo][2]}</p>`; $('#pie').textContent = 'Las imágenes no salen de este dispositivo.'; };
     const mostrar = () => {
       const fijas = pistas.filter(t => t.veces > 1), t = totales({}, [{ umbral: 0, cajas: fijas }]); if (solo && !t[solo]) t[solo] = 0;
       marcos($('#cv'), v.clientWidth, v.clientHeight, fijas.filter(b => !solo || b.n === solo).map(b => [b, false]));
@@ -273,14 +273,34 @@ const VISTAS = {
     ahora.onpointercancel = () => { toque = null; };
     ahora.onpointerup = e => { const q = toque; toque = null; if (q && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 12) { solo = solo === q.n ? '' : q.n; mostrar(); } };
     ahora.onkeydown = e => { const b = (e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-n]'); if (b) { e.preventDefault(); solo = solo === b.dataset.n ? '' : b.dataset.n; mostrar(); } };
-    const limpiar = () => { ej = extra = radar = ultima = null; pistas = []; medias = []; solo = ''; claves = ''; marcos($('#cv'), v.clientWidth, v.clientHeight, []); $('#caja').classList.toggle('rodear', modo === 'iguales'); };
-    const cambiar = m => { modo = L.modo = m; for (const b of $$('[data-modo]')) { b.classList.toggle('on', b.dataset.modo === m); b.setAttribute('aria-pressed', b.dataset.modo === m); } limpiar(); if (flujo) ahora.innerHTML = m === 'iguales' ? RODEA : '<p id="fd">Un momento…</p>'; else reposo(); };
+    const limpiar = () => { if (marca) { marca = null; v.play().catch(() => {}); } ej = extra = radar = ultima = null; pistas = []; medias = []; solo = ''; claves = ''; marcos($('#cv'), v.clientWidth, v.clientHeight, []); $('#caja').classList.toggle('rodear', modo === 'iguales'); regla(); };
+    const cambiar = m => { if (m === modo && flujo) { if (marca) soltar(); return; } modo = L.modo = m; for (const b of $$('[data-modo]')) { b.classList.toggle('on', b.dataset.modo === m); b.setAttribute('aria-pressed', b.dataset.modo === m); } limpiar(); if (flujo) ahora.innerHTML = m === 'iguales' ? RODEA : '<p id="fd">Un momento…</p>'; else reposo(); };
     const RODEA = '<p><b>Rodea con el dedo uno entero.</b> Contaré los que sean iguales.</p>';
+    // Velocidad: marcar en el suelo una distancia conocida. Con la imagen parada se ponen los dos extremos y se escriben los metros.
+    const regla = () => { const d = $('#regla'), c = radar?.cal; d.classList.toggle('oculto', modo !== 'velocidad' || !flujo || !!marca); d.innerHTML = c ? `<span class="ficha">Marcados <b>${esc(numero(c.metros))}</b> m</span><button id="nomarca">Quitar la marca</button>` : '<button id="simarca">Marcar una distancia</button>'; if (c) $('#nomarca').onclick = () => { if (radar) { radar.quitar(); radar.habia = false; } regla(); }; else $('#simarca').onclick = marcar; };
+    const numero = n => n.toLocaleString('es-ES', { maximumFractionDigits: 2 });
+    const marcar = () => { if (!v.videoWidth || !flujo) return; v.pause(); marca = { p: [], g: chico(), arr: arriba() }; pinta([]); $('#caja').classList.add('rodear'); regla(); paso(); };
+    const soltar = () => { marca = null; $('#caja').classList.remove('rodear'); v.play().catch(() => {}); ahora.innerHTML = '<p id="fd">Un momento…</p>'; regla(); };
+    const paso = () => {
+      const n = marca.p.length; if (n < 2) { ahora.innerHTML = `<p><b>${n ? 'Ahora toca el otro extremo.' : 'Toca en el suelo un extremo de la distancia que conoces.'}</b> ${n ? '' : 'Mejor a lo largo de por donde pasan.'}</p><div class="fila"><button id="mno">Cancelar</button></div>`; $('#mno').onclick = soltar; return; }
+      if ($('#mm')) return; ahora.innerHTML = `<label for="mm"><b>¿Cuántos metros hay entre los dos puntos?</b></label><div class="fila"><input id="mm" inputmode="decimal" autocomplete="off" value="${esc(L.metros || '')}" placeholder="10"><button class="pri" id="msi">Listo</button><button id="mno">Cancelar</button></div><p class="suave">Puedes arrastrar los puntos para ajustarlos.</p>`; $('#mno').onclick = soltar;
+      const si = () => { const m = parseFloat($('#mm').value.trim().replace(',', '.')), [a, b] = marca.p; if (!(m >= .5 && m <= 500)) return aviso('Escribe los metros, por ejemplo 10 o 7,5.'); if (Math.hypot((a[0] - b[0]) * v.clientWidth, (a[1] - b[1]) * v.clientHeight) < 40) return aviso('Los dos puntos están muy juntos. Sepáralos o elige una distancia más larga.');
+        L.metros = numero(m).replace(/\./g, ''); radar = new Radar(); radar.arriba = marca.arr; radar.calibrar(a, b, m, marca.g); radar.habia = true; soltar(); }; $('#msi').onclick = si; $('#mm').onkeydown = e => { if (e.key === 'Enter') si(); };
+    };
+    /** La raya entre los dos puntos y, al mover uno, una lupa para afinar. */
+    const raya = (P, lupa) => {
+      const c = $('#cv'), g = c.getContext('2d'), e = devicePixelRatio || 1, Q = P.map(([x, y]) => [x * c.width, y * c.height]), r = 7 * e;
+      if (Q[1]) for (const [w, q] of [[6, '#000'], [3, '#ffd400']]) { g.beginPath(); g.moveTo(...Q[0]); g.lineTo(...Q[1]); g.lineWidth = w * e; g.strokeStyle = q; g.stroke(); }
+      for (const q of Q) { g.beginPath(); g.arc(...q, r, 0, 7); g.lineWidth = 5 * e; g.strokeStyle = '#000'; g.stroke(); g.lineWidth = 2.5 * e; g.strokeStyle = '#ffd400'; g.stroke(); }
+      if (lupa) { const R = 60 * e, [x, y] = lupa, cx = x > .5 ? R + 8 * e : c.width - R - 8 * e, cy = c.height * .3, s = R * 2 / c.width * v.videoWidth / 3; g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); g.fillStyle = '#000'; g.fillRect(cx - R, cy - R, 2 * R, 2 * R); g.drawImage(v, x * v.videoWidth - s / 2, y * v.videoHeight - s / 2, s, s, cx - R, cy - R, 2 * R, 2 * R); g.restore(); g.lineWidth = 3 * e; g.strokeStyle = '#ffd400'; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.moveTo(cx - R / 4, cy); g.lineTo(cx + R / 4, cy); g.moveTo(cx, cy - R / 4); g.lineTo(cx, cy + R / 4); g.stroke(); }
+    };
     // Rodear un objeto en directo: la imagen se para mientras se dibuja, para que el recuadro caiga donde toca.
     let ini = null, trazo = null; const caja = $('#caja'), en = e => { const q = v.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - q.left) / q.width)), Math.min(1, Math.max(0, (e.clientY - q.top) / q.height))]; };
-    caja.onpointerdown = e => { if (modo !== 'iguales' || !flujo || !v.videoWidth) return; v.pause(); ej = null; ini = en(e); caja.setPointerCapture(e.pointerId); };
-    caja.onpointermove = e => { if (!ini) return; const [x, y] = en(e); trazo = { n: 'este', p: 1, x1: Math.min(x, ini[0]), x2: Math.max(x, ini[0]), y1: Math.min(y, ini[1]), y2: Math.max(y, ini[1]) }; marcos($('#cv'), v.clientWidth, v.clientHeight, [[trazo, true]]); };
+    const mover = e => { marca.p[marca.i] = en(e); pinta([]); raya(marca.p, marca.p[marca.i]); };
+    caja.onpointerdown = e => { if (marca) { const q = en(e), d = marca.p.map(p => Math.hypot((p[0] - q[0]) * v.clientWidth, (p[1] - q[1]) * v.clientHeight)); marca.i = marca.p.length < 2 && !(d[0] < 30) ? marca.p.length : d[1] < d[0] ? 1 : 0; caja.setPointerCapture(e.pointerId); mover(e); return; } if (modo !== 'iguales' || !flujo || !v.videoWidth) return; v.pause(); ej = null; ini = en(e); caja.setPointerCapture(e.pointerId); };
+    caja.onpointermove = e => { if (marca) { if (marca.i != null) mover(e); return; } if (!ini) return; const [x, y] = en(e); trazo = { n: 'este', p: 1, x1: Math.min(x, ini[0]), x2: Math.max(x, ini[0]), y1: Math.min(y, ini[1]), y2: Math.max(y, ini[1]) }; marcos($('#cv'), v.clientWidth, v.clientHeight, [[trazo, true]]); };
     caja.onpointerup = caja.onpointercancel = async e => {
+      if (marca) { if (marca.i == null) return; marca.i = null; pinta([]); raya(marca.p); paso(); return; }
       if (!ini) return; const t = trazo; ini = trazo = null; const vale = e.type === 'pointerup' && t && (t.x2 - t.x1) * v.clientWidth > 6 && (t.y2 - t.y1) * v.clientHeight > 6;
       if (vale) { medias = []; pistas = []; ej = { clave: nuevoId(), caja: t, primera: await createImageBitmap(v) }; ahora.innerHTML = '<p id="fd">Buscando los iguales…</p>'; } else { limpiar(); ahora.innerHTML = RODEA; }
       v.play().catch(() => {});
@@ -309,20 +329,21 @@ const VISTAS = {
       },
       async velocidad(av) {
         // El reconocedor trabaja por su lado; mientras, se mide en cada imagen que da la cámara.
-        const r = radar ||= new Radar(), va = () => modo === 'velocidad' && radar === r && flujo, cuadro = () => { const g = chico(), t = performance.now(); r.arriba = arriba(); r.cuadro(g.g, g.W, g.H, t); return t; };
+        if (marca) { await new Promise(r => setTimeout(r, 120)); return null; }
+        const r = radar ||= new Radar(), va = () => modo === 'velocidad' && radar === r && flujo && !marca, cuadro = () => { const g = chico(), t = performance.now(); r.arriba = arriba(); r.cuadro(g.g, g.W, g.H, t); return t; };
         let d = null, mal = null; const l = Math.max(lado, 416), t0 = cuadro(), im = await imagen(l);
         detectar(im, false, av, l).then(x => { d = x; }, e => { mal = e; });
-        do { await siguiente(); if (!va()) return d; cuadro(); medidas(r); } while (!d && !mal); if (mal) throw mal;
+        do { await siguiente(); if (!va()) return d; cuadro(); medidas(r); } while (!d && !mal); if (mal) throw mal; if (!va()) return d;
         r.ver(conNombre(d.cajas.filter(b => b.p >= .3)).filter(b => ALTO[b.n]), t0); medidas(r); return d;
       },
     };
     const siguiente = () => new Promise(r => { const f = setTimeout(r, 200), y = () => { clearTimeout(f); r(); }; v.requestVideoFrameCallback ? v.requestVideoFrameCallback(y) : requestAnimationFrame(y); });
     let escrito = 0;
     const medidas = r => {
-      const t = performance.now(), ps = r.pistas, brusco = t - r.brusco < 500 && r.brusco > 0, km = p => p.kmh == null || p.duda ? null : p.quieto ? 0 : Math.round(p.kmh); pinta(ps.map(p => [{ ...p, t: km(p) ? `${km(p)} km/h` : p.n }, false]));
+      const t = performance.now(), ps = r.pistas, brusco = t - r.brusco < 500 && r.brusco > 0, km = p => p.tramo && !p.quieto ? Math.round(p.tramo) : p.kmh == null || p.duda ? null : p.quieto ? 0 : Math.round(p.kmh); pinta(ps.map(p => [{ ...p, t: km(p) ? `${km(p)} km/h` : p.n }, false])); if (r.cal) { raya(r.marcas); r.habia = true; } else if (r.habia) { r.habia = false; regla(); aviso('El móvil se ha movido: vuelve a marcar la distancia.'); }
       const mov = brusco ? [] : ps.filter(p => km(p)).sort((a, b) => b.kmh - a.kmh); if (mov[0]) ultima = { t, n: mov[0].n, k: km(mov[0]) }; else if (ultima && t - ultima.t > 4000) ultima = null;
       if (t - escrito < 250 || (!r.tarda && $('#fd'))) return; escrito = t; // el número grande no baila: se escribe cuatro veces por segundo
-      ahora.innerHTML = brusco && !ultima ? '<p><b>Sujeta el móvil quieto</b> para poder medir.</p>' : mov.length ? `<p class="grande"><b>${km(mov[0])}</b> <span>km/h, ${esc(mov[0].n)}${mov[0].fiable ? '' : ' (poco seguro)'}</span></p>${mov.length > 1 ? `<div class="fila">${mov.slice(1, 6).map(p => `<span class="ficha">${esc(p.n)} <b>${km(p)}</b> km/h</span>`).join('')}</div>` : ''}<p class="suave">Aproximada: supone el tamaño normal de cada objeto.</p>` : ultima ? `<p class="grande"><b>${ultima.k}</b> <span>km/h, ${esc(ultima.n)}</span></p><p class="suave">Última medida.</p>` : `<p>${ps.length ? ps.some(p => km(p) === 0) && ps.every(p => km(p) === 0 || p.corta) ? 'Lo que veo está parado.' : 'Midiendo…' : 'Apunta a un coche, una persona, una bicicleta o un animal que se mueva.'}</p>`;
+      ahora.innerHTML = brusco && !ultima ? '<p><b>Sujeta el móvil quieto</b> para poder medir.</p>' : mov.length ? `<p class="grande"><b>${km(mov[0])}</b> <span>km/h, ${esc(mov[0].n)}${mov[0].fiable || mov[0].tramo ? '' : ' (poco seguro)'}</span></p>${mov.length > 1 ? `<div class="fila">${mov.slice(1, 6).map(p => `<span class="ficha">${esc(p.n)} <b>${km(p)}</b> km/h</span>`).join('')}</div>` : ''}<p class="suave">${mov[0].tramo ? `Media entre las dos marcas: ${numero(r.cal.metros)} m en ${numero(mov[0].segundos)} s.` : mov[0].porMarca ? 'Medida con la distancia que marcaste.' : 'Aproximada: supone el tamaño normal de cada objeto.'}</p>` : ultima ? `<p class="grande"><b>${ultima.k}</b> <span>km/h, ${esc(ultima.n)}</span></p><p class="suave">Última medida.</p>` : `<p>${ps.length ? ps.some(p => km(p) === 0) && ps.every(p => km(p) === 0 || p.corta) ? 'Lo que veo está parado.' : 'Midiendo…' : 'Apunta a un coche, una persona, una bicicleta o un animal que se mueva.'}</p>`;
     };
     const peso = b => b.p * Math.sqrt((b.x2 - b.x1) * (b.y2 - b.y1)) * (1 - Math.min(.7, Math.hypot((b.x1 + b.x2) / 2 - .5, (b.y1 + b.y2) / 2 - .5)));
     const encender = async () => {
@@ -349,7 +370,7 @@ const VISTAS = {
     };
     enc.onclick = () => { if (flujo) { L.camara = '0'; reposo(); } else encender(); };
     $('#cam').onchange = $('#gal').onchange = e => { const a = [...e.target.files]; e.target.value = ''; fotoRapida(a); };
-    const oculta = () => { if (document.hidden && flujo) { apagar(); pausada = true; } else if (!document.hidden && pausada) { pausada = false; $('#foto')?.remove(); encender(); } };
+    const oculta = () => { if (document.hidden && flujo) { if (radar?.cal) aviso('Al salir se ha quitado la distancia marcada.'); apagar(); pausada = true; } else if (!document.hidden && pausada) { pausada = false; $('#foto')?.remove(); encender(); } };
     document.addEventListener('visibilitychange', oculta); alSalir = () => { document.removeEventListener('visibilitychange', oculta); apagar(); };
     for (const b of $$('[data-modo]')) b.onclick = () => cambiar(b.dataset.modo); cambiar(modo); if (L.camara === '1') encender();
   },
@@ -505,7 +526,7 @@ const VISTAS = {
     <div class="panel"><h3>Qué quieres contar</h3><p>Reconoce ${CLASES.length} tipos de objeto. Quita los grupos que no te interesen.</p>${GRUPOS.map(g => `<label class="fila"><input type="checkbox" data-g="${esc(g)}" style="width:1.4rem;height:1.4rem"> ${esc(g)} <span class="suave">(${CLASES.filter(c => c.grupo === g).length})</span></label>`).join('')}<div class="fila" style="margin-top:.7rem"><button id="gt">Contar todo</button><button id="lista">Ver la lista de objetos</button></div></div>
     <div class="panel"><h3>Tus datos</h3><p>Están solo en ${window.Android ? 'esta aplicación' : 'este navegador'}${uso?.usage ? `, y ocupan ${(uso.usage / 1e6).toFixed(0)} MB con el reconocedor` : ''}. Si ${window.Android ? 'desinstalas la aplicación o borras sus datos' : 'borras los datos del navegador'}, se pierden: guarda copias.</p><div class="fila"><button class="pri" id="copia">Guardar copia</button><label class="boton">Recuperar copia<input type="file" id="rec" accept=".json,application/json" class="oculto"></label><button id="xls">Exportar a Excel</button></div></div>
     <div class="panel"><h3>Enseñarle tus objetos</h3><p>Cada foto que corriges sirve para que aprenda. Exporta tus fotos corregidas, cópialas al ordenador y se puede volver a entrenar con ellas.</p><button id="corr">Exportar fotos corregidas${nc ? ` (${nc})` : ''}</button><p class="suave">El archivo lleva las fotos completas. No se envía a ningún sitio: tú decides dónde guardarlo.</p></div>
-    <div class="panel"><h3>Acerca de</h3><p>Inventario con Foto 1.5.0<br>Aplicación creada por Jose Ferreirós Ferro.</p><p>Software libre con licencia AGPL-3.0. Usa YOLOE de Ultralytics y Birder. <a href="https://github.com/Hocombe/inventario-foto" target="_blank" rel="noopener">Código fuente</a> · <a href="LICENCIAS.txt" target="_blank" rel="noopener">Ver licencias</a></p>${local ? '<button id="fin" class="mal">Cerrar la aplicación</button>' : ''}</div></div>`;
+    <div class="panel"><h3>Acerca de</h3><p>Inventario con Foto 1.6.0<br>Aplicación creada por Jose Ferreirós Ferro.</p><p>Software libre con licencia AGPL-3.0. Usa YOLOE de Ultralytics y Birder. <a href="https://github.com/Hocombe/inventario-foto" target="_blank" rel="noopener">Código fuente</a> · <a href="LICENCIAS.txt" target="_blank" rel="noopener">Ver licencias</a></p>${local ? '<button id="fin" class="mal">Cerrar la aplicación</button>' : ''}</div></div>`;
     $('#mod').value = L.modelo || 'm'; $('#mod').onchange = e => { L.modelo = e.target.value; aviso('Se usará en la próxima foto'); }; { const k = PROPIO ? 'sinmotor' : 'compatible'; $('#comp').checked = L[k] === '1'; $('#comp').onchange = e => { L[k] = e.target.checked ? '1' : '0'; }; }
     const gs = $$('[data-g]'); for (const c of gs) { c.checked = !sinGrupos().has(c.dataset.g); c.onchange = () => { L.sinGrupos = JSON.stringify(gs.filter(x => !x.checked).map(x => x.dataset.g)); aviso('Se aplicará a partir de ahora'); }; }
     $('#gt').onclick = () => { for (const c of gs) c.checked = true; L.sinGrupos = '[]'; aviso('Se contará todo'); }; $('#lista').onclick = verLista; $('#corr').onclick = () => exportarCorregidas().catch(fallo);
